@@ -65,6 +65,17 @@ checkpoint, greedy picks, full float logits and native logprob bits. Outputs are
 shared head buffers. The report names both cases and the maximum logprob difference; an unavailable native logprob hook
 fails this phase. A mode without positional copies reports that the phase did not run.
 
+The shared-batch phase compares actual `decode_batch` windows against solo references captured on the original source.
+Slots use different private tails, partial speculative keeps and continuations after rewinds, with changing slot order
+and pair composition. Every full logit row and native selected/top logprob, token ID and normalization value must match
+bit for bit. Destinations back their private tails after copying the prefix so the check can use physical page sharing.
+
+Combining `--diag-batch-check` with `--diag-gpu-trace` or `--diag-gpu-ref` runs only this shared-batch phase; the ordinary
+batch checks independently fill each slot and may require more memory. The trace streams complete native row buffers
+and their positions, inputs, picks and composition order. A reference comparison rejects any changed byte, missing row
+or trailing data. Its positive row count and `BITWISE` log line appear only after the complete reference is consumed.
+Plain `--diag-batch-check` retains the ordinary batch and copy checks before this phase.
+
 If a source cannot copy directly, the enabled RAM tier can capture its active checkpoint once and share that image.
 Parallel restores return borrowed RAM images, including deepest-checkpoint and live matches. The return uses the usual
 byte budget and slot accounting; an existing image replaces the loan only if it covers every restorable boundary.

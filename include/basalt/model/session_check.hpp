@@ -33,4 +33,38 @@ struct SessionCopyCheck {
 Result check_session_copy(ModelSession* const* sessions, int n, const std::vector<int32_t>& prompt, int steps,
                           int64_t vocab, const SessionCheckTransfers& transfers, SessionCopyCheck& out);
 
+struct SessionSharedBatchCheck {
+    bool supported = false;
+    int64_t copies = 0;
+    int64_t windows = 0;
+    int64_t rows = 0;
+    double max_logprob_delta = 0;
+    std::string unsupported;
+    std::string report;
+    std::string summary() const;
+};
+
+/// A native row remains valid only during the callback. Both solo references and actual batch rows are delivered.
+struct SessionCheckRow {
+    int round = 0, phase = 0, slot = 0, row = 0;
+    int64_t pos = 0, vocab = 0;
+    int32_t input = -1, pick = -1;
+    bool batched = false;
+    const float* logits = nullptr;
+    const float* probabilities = nullptr;
+    int probability_fields = 0;
+};
+
+struct SessionCheckRows {
+    void* context = nullptr;
+    Result (*capture)(void*, const SessionCheckRow&) = nullptr;
+};
+
+/// Read one prefix, capture solo references on its original session, then compare actual batch windows after copying
+/// that prefix to the other sessions. Distinct private tails, partial keeps, rewinds and changing slot compositions
+/// must preserve every native output bit. Sessions without both positional copying and batching are reported explicitly.
+Result check_session_shared_batch(ModelSession* const* sessions, int n, const std::vector<int32_t>& prompt, int steps,
+                                  int64_t vocab, const SessionCheckTransfers& transfers, SessionSharedBatchCheck& out,
+                                  const SessionCheckRows& rows = {});
+
 }  // namespace basalt::model

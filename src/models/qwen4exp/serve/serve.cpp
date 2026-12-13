@@ -6,6 +6,7 @@
 #include "basalt/core/load_progress.hpp"
 #include "basalt/model/batch_check.hpp"
 #include "basalt/model/session_check.hpp"
+#include "basalt/model/session_check_trace.hpp"
 #include "basalt/models/qwen4exp/kernels/dec_moe.hpp"
 #include "basalt/models/qwen4exp/shared_names.hpp"
 #include "../../../program/serve/session_engine.hpp"
@@ -356,27 +357,44 @@ int Engine::batch_check(basalt::model::Started& started) {
     std::vector<basalt::model::ModelSession*> ss;
     for (const auto& s : started.sessions) ss.push_back(s.get());
     const std::vector<int32_t> prompt(o.tokens.begin(), o.tokens.end());
-    basalt::model::BatchCheck bc;
-    basalt::model::Result r = basalt::model::check_batch(ss.data(), (int) ss.size(), prompt, (int) std::max<int64_t>(o.max_new, 4), n_vocab, bc);
+    basalt::model::SessionCheckTrace trace;
+    basalt::model::Result r = trace.open(o.diag_gpu_trace, o.diag_gpu_ref);
+    if (!r.ok()) { basalt::log::error("basalt batch", "%s", r.message.c_str()); return 1; }
+    if (!trace.enabled()) {
+        basalt::model::BatchCheck bc;
+        r = basalt::model::check_batch(ss.data(), (int) ss.size(), prompt, (int) std::max<int64_t>(o.max_new, 4), n_vocab, bc);
+        if (std::string ce; r.ok() && !commit_settle(ce)) r = {basalt::model::Status::Error, ce};
+        std::printf("%s", bc.report.c_str());
+        std::fflush(stdout);
+        basalt::log::info("basalt batch", "%s", bc.report.c_str());
+        if (!r.ok()) {
+            basalt::log::error("basalt batch", "%s", r.message.c_str());
+            return 1;
+        }
+        std::printf("%s", bc.summary().c_str());
+        if (bc.failed()) return 1;
+        basalt::model::SessionCopyCheck copy;
+        r = basalt::model::check_session_copy(ss.data(), (int) ss.size(), prompt, (int) std::max<int64_t>(o.max_new, 4), n_vocab,
+                                              {basalt::core::running_copy_out, basalt::core::running_copy_in}, copy);
+        std::printf("%s", copy.report.c_str());
+        if (!r.ok()) {
+            basalt::log::error("basalt batch", "%s", r.message.c_str());
+            return 1;
+        }
+        std::printf("%s", copy.summary().c_str());
+    }
+    basalt::model::SessionSharedBatchCheck shared;
+    r = basalt::model::check_session_shared_batch(ss.data(), (int) ss.size(), prompt, (int) std::max<int64_t>(o.max_new, 4), n_vocab,
+                                                  {basalt::core::running_copy_out, basalt::core::running_copy_in}, shared, trace.rows());
     if (std::string ce; r.ok() && !commit_settle(ce)) r = {basalt::model::Status::Error, ce};
-    std::printf("%s", bc.report.c_str());
-    std::fflush(stdout);
-    basalt::log::info("basalt batch", "%s", bc.report.c_str());
+    if (r.ok()) r = trace.finish();
+    std::printf("%s", shared.report.c_str());
     if (!r.ok()) {
         basalt::log::error("basalt batch", "%s", r.message.c_str());
         return 1;
     }
-    std::printf("%s", bc.summary().c_str());
-    if (bc.failed()) return 1;
-    basalt::model::SessionCopyCheck copy;
-    r = basalt::model::check_session_copy(ss.data(), (int) ss.size(), prompt, (int) std::max<int64_t>(o.max_new, 4), n_vocab,
-                                          {basalt::core::running_copy_out, basalt::core::running_copy_in}, copy);
-    std::printf("%s", copy.report.c_str());
-    if (!r.ok()) {
-        basalt::log::error("basalt batch", "%s", r.message.c_str());
-        return 1;
-    }
-    std::printf("%s", copy.summary().c_str());
+    std::printf("%s", shared.summary().c_str());
+    if (!trace.summary().empty()) basalt::log::info("basalt batch", "%s", trace.summary().c_str());
     return 0;
 }
 

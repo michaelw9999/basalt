@@ -15,6 +15,7 @@
 #include "basalt/model/batch_check.hpp"
 #include "basalt/model/gpu_check.hpp"
 #include "basalt/model/session_check.hpp"
+#include "basalt/model/session_check_trace.hpp"
 #include "basalt/platform/file.hpp"
 #include "basalt/platform/process.hpp"
 #include "basalt/program/options.hpp"
@@ -486,20 +487,36 @@ int run_session_model(basalt::program::CommonOptions& o, const basalt::model::Mo
             std::vector<basalt::model::ModelSession*> ss;
             for (auto& s : started.sessions) ss.push_back(s.get());
             const std::vector<int32_t> prompt(o.tokens.begin(), o.tokens.end());
-            basalt::model::BatchCheck bc;
-            const basalt::model::Result r = basalt::model::check_batch(ss.data(), (int) ss.size(), prompt, (int) std::max<int64_t>(o.max_new, 4),
-                                                                       started.model->desc().n_vocab, bc);
-            std::printf("%s", bc.report.c_str());
-            if (!r.ok()) return fatal_start_error(r.message);
-            std::printf("%s", bc.summary().c_str());
-            if (bc.failed()) return 1;
-            basalt::model::SessionCopyCheck copy;
-            const basalt::model::Result cr = basalt::model::check_session_copy(
+            basalt::model::SessionCheckTrace trace;
+            if (const auto r = trace.open(o.diag_gpu_trace, o.diag_gpu_ref); !r.ok()) return fatal_start_error(r.message);
+            if (!trace.enabled()) {
+                basalt::model::BatchCheck bc;
+                const basalt::model::Result r = basalt::model::check_batch(ss.data(), (int) ss.size(), prompt, (int) std::max<int64_t>(o.max_new, 4),
+                                                                           started.model->desc().n_vocab, bc);
+                std::printf("%s", bc.report.c_str());
+                if (!r.ok()) return fatal_start_error(r.message);
+                std::printf("%s", bc.summary().c_str());
+                if (bc.failed()) return 1;
+                basalt::model::SessionCopyCheck copy;
+                const basalt::model::Result cr = basalt::model::check_session_copy(
+                    ss.data(), (int) ss.size(), prompt, (int) std::max<int64_t>(o.max_new, 4), started.model->desc().n_vocab,
+                    {basalt::core::running_copy_out, basalt::core::running_copy_in}, copy);
+                std::printf("%s", copy.report.c_str());
+                if (!cr.ok()) return fatal_start_error(cr.message);
+                std::printf("%s", copy.summary().c_str());
+            }
+            basalt::model::SessionSharedBatchCheck shared;
+            const basalt::model::Result sr = basalt::model::check_session_shared_batch(
                 ss.data(), (int) ss.size(), prompt, (int) std::max<int64_t>(o.max_new, 4), started.model->desc().n_vocab,
-                {basalt::core::running_copy_out, basalt::core::running_copy_in}, copy);
-            std::printf("%s", copy.report.c_str());
-            if (!cr.ok()) return fatal_start_error(cr.message);
-            std::printf("%s", copy.summary().c_str());
+                {basalt::core::running_copy_out, basalt::core::running_copy_in}, shared, trace.rows());
+            std::printf("%s", shared.report.c_str());
+            if (!sr.ok()) return fatal_start_error(sr.message);
+            if (const auto r = trace.finish(); !r.ok()) return fatal_start_error(r.message);
+            std::printf("%s", shared.summary().c_str());
+            if (trace.enabled()) {
+                basalt::log::info("basalt batch", "%s", trace.summary().c_str());
+                return 0;
+            }
             // a prompt read beside decode windows: neither changes the other's bits (a model whose grid chunks read between the
             // rounds, not beside them, has no such step)
             if (ss.size() < 3 || ss[0]->prefill_window_rows() <= 0 || ss[0]->prefill_beside_rows() > ss[0]->prefill_window_rows()) return 0;

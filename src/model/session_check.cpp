@@ -1,4 +1,5 @@
 #include "basalt/model/session_check.hpp"
+#include "session_check_internal.hpp"
 
 #include <algorithm>
 #include <cstring>
@@ -6,65 +7,7 @@
 #include <sstream>
 
 namespace basalt::model {
-namespace {
-
-struct Checkpoint {
-    std::vector<uint8_t> bytes;
-    std::vector<size_t> shape;
-};
-
-std::vector<size_t> shape(const core::RunningState& state) {
-    std::vector<size_t> out{state.head.size()};
-    const auto add = [&](const std::vector<core::DeviceRegion>& regions) {
-        out.push_back(regions.size());
-        for (const auto& region : regions) out.push_back(region.bytes);
-    };
-    add(state.regions);
-    add(state.peer_regions);
-    out.push_back(state.further.size());
-    for (const auto& card : state.further) add(card.regions);
-    return out;
-}
-
-Result save(ModelSession& session, int64_t pos, const SessionCheckTransfers& transfers, Checkpoint& checkpoint) {
-    core::RunningState state;
-    if (Result r = session.running_state(pos, true, state); !r.ok()) return r;
-    checkpoint.shape = shape(state);
-    checkpoint.bytes.resize(state.bytes());
-    if (!state.head.empty()) std::memcpy(checkpoint.bytes.data(), state.head.data(), state.head.size());
-    uint8_t empty = 0;
-    std::string error;
-    if (!transfers.save(state, checkpoint.bytes.empty() ? &empty : checkpoint.bytes.data(), error))
-        return {Status::Error, "saving running checkpoint: " + error};
-    return {};
-}
-
-Result restore(ModelSession& session, const std::vector<int32_t>& prompt, const SessionCheckTransfers& transfers,
-               const Checkpoint& checkpoint) {
-    const int64_t pos = (int64_t) prompt.size() - 1;
-    core::RunningState state;
-    if (Result r = session.running_state(pos, false, state); !r.ok()) return r;
-    if (shape(state) != checkpoint.shape || state.bytes() != checkpoint.bytes.size())
-        return {Status::Error, "copied checkpoint layout differs"};
-    const uint8_t empty = 0;
-    const uint8_t* bytes = checkpoint.bytes.empty() ? &empty : checkpoint.bytes.data();
-    std::string error;
-    if (!transfers.restore(state, bytes, error)) return {Status::Error, "restoring running checkpoint: " + error};
-    if (Result r = session.running_restored(pos, bytes); !r.ok()) return r;
-    return session.set_history(prompt.data(), pos);
-}
-
-Result read(ModelSession& session, const int32_t* tokens, int count) {
-    PrefillRequest request;
-    request.tokens = tokens;
-    request.n_tokens = request.total_tokens = count;
-    request.rows_after = 0;
-    const Result result = session.prefill_chunk(request);
-    session.end_prompt();
-    return result;
-}
-
-}  // namespace
+using namespace session_check_detail;
 
 std::string SessionCopyCheck::summary() const {
     if (!supported) return "session copy check: not run (this mode cannot copy positional cells)\n";
@@ -93,7 +36,7 @@ Result check_session_copy(ModelSession* const* sessions, int n, const std::vecto
     const int64_t pos = (int64_t) prompt.size() - 1;
     for (int i = 0; i < n; ++i) {
         if (!sessions[i]->copies_cells()) return {Status::Error, "inconsistent positional copy support"};
-        if (Result r = sessions[i]->kv_back(pos + steps); !r.ok()) return r;
+        if (Result r = sessions[i]->kv_back(i == 0 ? pos + steps : std::min<int64_t>(pos, 32)); !r.ok()) return r;
         if (Result r = sessions[i]->prepare(); !r.ok()) return r;
     }
     ModelSession& source = *sessions[0];
@@ -114,6 +57,7 @@ Result check_session_copy(ModelSession* const* sessions, int n, const std::vecto
             if (!destination.can_copy_cells_from(source, pos))
                 return {Status::Refused, where + ": checkpoint cells are not copyable"};
             if (Result r = destination.copy_cells_from(source, pos); !r.ok()) return explain(r);
+            if (Result r = destination.kv_back(pos + steps); !r.ok()) return explain(r);
             if (Result r = restore(destination, prompt, transfers, checkpoint); !r.ok()) return explain(r);
             Checkpoint restored;
             if (Result r = save(destination, pos, transfers, restored); !r.ok()) return explain(r);

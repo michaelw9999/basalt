@@ -34,6 +34,7 @@ struct Engine {
     Fault fault = Fault::None;
     int fault_slot = 1;
     bool supported = true;
+    bool limited_private_capacity = false;
     std::array<float, kVocab> logits{};
     Session* head = nullptr;
     int operations = 0, native_rows = 0, commits = 0, transfers = 0;
@@ -57,8 +58,10 @@ public:
         ++engine_.operations;
         return fault(Fault::Prepare) ? failed("prepare") : Result{};
     }
-    Result kv_back(int64_t) override {
+    Result kv_back(int64_t positions) override {
         ++engine_.operations;
+        if (engine_.limited_private_capacity && slot_ > 0 && positions > 32 && shared_prefix_ < 63)
+            return failed("private prefix does not fit", Status::Refused);
         return fault(Fault::Back) ? failed("back", Status::Refused) : Result{};
     }
     Result prefill_chunk(const PrefillRequest& r) override {
@@ -67,6 +70,7 @@ public:
         if (fault(Fault::Prefill)) return failed("prefill");
         if (r.pos != 0 || r.rows_after != 0 || r.n_tokens < 1) return failed("unexpected prompt boundary");
         pending_ = false;
+        shared_prefix_ = 0;
         engine_.head = nullptr;
         cells_.assign(r.tokens, r.tokens + r.n_tokens);
         history_ = cells_;
@@ -89,6 +93,7 @@ public:
         auto& source = static_cast<Session&>(from);
         engine_.copies.emplace_back(source.position, pos);
         cells_.assign(source.cells_.begin(), source.cells_.begin() + pos);
+        shared_prefix_ = pos;
         if (fault(Fault::Cells) || (fault(Fault::AdvancedCells) && source.position > pos)) cells_[0] ^= 1;
         engine_.head = nullptr;
         return {};
@@ -187,6 +192,7 @@ private:
     Engine& engine_;
     int slot_;
     uint64_t state_ = 11;
+    int64_t shared_prefix_ = 0;
     std::vector<int32_t> cells_, history_;
     bool pending_ = false, logits_read_ = false, probabilities_read_ = false;
     int32_t pending_token_ = 0;
@@ -254,6 +260,16 @@ void successful_copy() {
           "summary states exact native probability scope and measured delta");
     check(f.output.report.find("current source to slot 5") != std::string::npos &&
           f.output.report.find("advanced source to slot 5") != std::string::npos, "both source states are reported for every destination");
+}
+
+void shared_capacity() {
+    Fixture f;
+    f.engine.limited_private_capacity = true;
+    check(f.sessions[1]->kv_back(67).status == Status::Refused, "private full-prefix backing exceeds the fixture's capacity");
+    const Result result = f.run();
+    check(result.ok(), result.message.c_str());
+    check(f.output.copies == 10 && f.output.rows == 40,
+          "the copy diagnostic backs only the private continuation after sharing the prefix");
 }
 
 void failures_propagate() {
@@ -359,6 +375,7 @@ void captured_anchor() {
 
 int main() {
     successful_copy();
+    shared_capacity();
     failures_propagate();
     validation();
     logits_only();
