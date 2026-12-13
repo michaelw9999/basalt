@@ -111,6 +111,24 @@ class CooperativeExperiment(unittest.TestCase):
                 item["requests"][0]["metrics"]["finish"] = finish
             self.assertIsNone(runner.abba_report(runs, "automatic")["control_over_candidate"])
 
+    def test_automatic_placement_requires_token_identity_but_reports_numerical_differences(self):
+        runs = [run(4), run(1, token=8), run(1, token=8), run(4)]
+        report = runner.abba_report(runs, "automatic")
+        self.assertTrue(report["equal_request_work"])
+        self.assertFalse(report["emitted_tokens_identical"])
+        self.assertFalse(report["timings_comparable"])
+        self.assertIsNone(report["control_over_candidate"])
+        runs = [run(4), run(1), run(1), run(4)]
+        for changed in runs[1:3]:
+            changed["requests"][0]["logprobs"] = [{"pick": -.5, "top": [(7, -.5)]}] * 2
+            changed["residency"]["verified"] = False
+        automatic = runner.abba_report(runs, "automatic")
+        self.assertTrue(automatic["emitted_tokens_identical"])
+        self.assertFalse(automatic["emitted_tokens_and_rounded_logprobs_identical"])
+        self.assertTrue(automatic["timings_comparable"])
+        self.assertEqual(automatic["control_over_candidate"], 4)
+        self.assertIsNone(runner.abba_report(runs, "fixed")["control_over_candidate"])
+
     def test_residency_requires_idle_fresh_complete_cards_and_stable_profile(self):
         raw = {"generation": 2, "kind": "experts", "total": 3, "homes": [0, 1, 2], "routed": [0, 0, 0],
                "cards": "00000000:01:00.0/2/-/10/100;0000:02:00.0/1/20.0/5/-"}
@@ -443,11 +461,62 @@ class CooperativeExperiment(unittest.TestCase):
             bad += [["--", "--expert-cache", "2", flag, value] for flag, value in
                     (("--model", "other"), ("--max-running", "2"), ("--expert-profile-save", "learned.prof"))]
             bad += [["--cases", "shared,shared", "--", "--expert-cache", "2"]]
+            for flag in ("--temperature", "--top-k", "--top-p", "--min-p", "--seed"):
+                for spelling in ([flag, "1"], [flag + "=1"]):
+                    bad.append(["--", "--expert-cache", "2", *spelling])
+            for flag, values in (("--temperature", ("-.1", "nan", "inf", "1e39", "1e-100")),
+                                 ("--top-k", ("-1", "2147483648", "1.5")),
+                                 ("--top-p", ("0", "1.1", "nan", "inf", "1e-100")),
+                                 ("--min-p", ("-.1", "1.1", "nan", "inf", "1e-100")),
+                                 ("--seed", ("-1", "18446744073709551616", "1.5"))):
+                bad += [[flag, value, "--", "--expert-cache", "2"] for value in values]
             for extra in bad:
                 with self.subTest(extra=extra), mock.patch("sys.stderr", new_callable=io.StringIO):
                     with self.assertRaises(SystemExit):
                         runner.main(base + extra)
             self.assertFalse((Path(folder) / "out").exists())
+
+    def test_sampling_options_reach_each_run_and_the_report(self):
+        defaults = {"temperature": 0, "top_k": 0, "top_p": 1, "min_p": 0, "seed": 1}
+        cases = ({}, {"temperature": 1, "top_k": 20, "top_p": .95, "min_p": .05, "seed": 18446744073709551615},
+                 {"temperature": 1e-45, "top_k": 2147483647, "top_p": 1e-45, "min_p": 1, "seed": 0})
+        for changes in cases:
+            with self.subTest(changes=changes), tempfile.TemporaryDirectory() as folder:
+                root = Path(folder)
+                for name in ("C", "D", "pack"):
+                    (root / name).write_text(name)
+                out = root / "output"
+                args = [str(root / name) for name in ("C", "D", "pack")]
+                args += ["--out", str(out), "--contexts", "8", "--slots", "1", "--cases", "shared", "--rounds", "1"]
+                for key, value in changes.items():
+                    args += ["--" + key.replace("_", "-"), str(value)]
+                args += ["--", "--expert-cache", "1000"]
+                with mock.patch.object(runner, "idle_devices"), \
+                        mock.patch.object(runner, "fixture_seed", return_value=(list(range(8)), {})), \
+                        mock.patch.object(runner, "run_configuration", side_effect=lambda *a: run()) as execute:
+                    self.assertEqual(runner.main(args), 0)
+                expected = {**defaults, **changes}
+                self.assertEqual(json.loads((out / "report.json").read_text())["sampling"], expected)
+                self.assertEqual(execute.call_count, 4)
+                for call in execute.call_args_list:
+                    self.assertEqual(call.args[6], expected)
+                    for key in expected:
+                        self.assertNotIn("--" + key.replace("_", "-"), call.args[1])
+
+    def test_sampling_is_forwarded_to_each_generation_request(self):
+        class Token(int):
+            lp = (-.25, [(i, -.25) for i in range(5)])
+
+        sampling = {"temperature": 1., "top_k": 20, "top_p": .95, "min_p": .05, "seed": 18446744073709551615}
+        engine = mock.Mock(last={"reused": 1, "finish": "length"}, generate=mock.Mock(return_value=[Token(1)] * 2))
+        runner.run_wave(engine, [[1], [2]], 2, sampling)
+        self.assertEqual(engine.generate.call_count, 2)
+        for call in engine.generate.call_args_list:
+            parameters = call.args[2]
+            self.assertEqual({key: parameters[key] for key in sampling}, sampling)
+            keys = runner.RecordedEngine.sampling_keys(parameters)
+            for word in ("temperature=1.0", "top_k=20", "top_p=0.95", "min_p=0.05", "seed=18446744073709551615"):
+                self.assertIn(word, keys.split())
 
     def test_standalone_help_works_outside_the_checkout(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -455,6 +524,8 @@ class CooperativeExperiment(unittest.TestCase):
                                     cwd=folder, capture_output=True, text=True, timeout=10)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("--placement", result.stdout)
+        for flag in ("--temperature", "--top-k", "--top-p", "--min-p", "--seed"):
+            self.assertIn(flag, result.stdout)
 
 
 if __name__ == "__main__":

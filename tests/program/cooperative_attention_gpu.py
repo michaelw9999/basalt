@@ -215,15 +215,19 @@ def abba_report(runs, placement="fixed"):
     verified = all(c.get("verified") for c in certificates) and all(
         (c.get("signature"), c.get("profile")) == (certificates[0].get("signature"), certificates[0].get("profile"))
         for c in certificates[1:])
+    same_tokens = all(a["tokens"] == b["tokens"] for run in runs[1:]
+                      for a, b in zip(runs[0]["requests"], run["requests"]))
     identical = all(row["identical"] for block in parity for row in block)
-    comparable = equal_work and all(math.isfinite(t) and t > 0 for t in times) and (placement == "automatic" or verified and identical)
+    comparable = equal_work and same_tokens and all(math.isfinite(t) and t > 0 for t in times) and (
+        placement == "automatic" or verified and identical)
     return {"scope": WAVE_SCOPE, "wall_s_in_run_order": times,
             "tokens_in_run_order": [sum(count for count, _ in wave) for wave in work],
             "request_work_in_run_order": work, "equal_request_work": equal_work,
             "controlled_residency_verified": verified, "timings_comparable": comparable,
             "residency_scope": "capacity, profile digests and idle tier summaries; no full runtime expert identity dump",
             "control_over_candidate": (times[0] + times[3]) / (times[1] + times[2]) if comparable else None,
-            "wire_parity": parity, "emitted_tokens_and_rounded_logprobs_identical": identical}
+            "wire_parity": parity, "emitted_tokens_identical": same_tokens,
+            "emitted_tokens_and_rounded_logprobs_identical": identical}
 
 
 def main(argv=None):
@@ -243,6 +247,10 @@ def main(argv=None):
     parser.add_argument("--tail", type=int, default=512)
     parser.add_argument("--rounds", type=int, default=2)
     parser.add_argument("--temperature", type=float, default=0)
+    parser.add_argument("--top-k", type=int, default=0, help="per-request top-K; zero retains the whole vocabulary")
+    parser.add_argument("--top-p", type=float, default=1)
+    parser.add_argument("--min-p", type=float, default=0)
+    parser.add_argument("--seed", type=int, default=1)
     parser.add_argument("--placement", choices=("fixed", "automatic"), default="fixed")
     parser.add_argument("--native-check", action="store_true")
     args = parser.parse_args(argv)
@@ -251,9 +259,19 @@ def main(argv=None):
             not math.isfinite(args.temperature) or args.temperature < 0 or len(cases) != len(set(cases)) or
             any(case not in CASES for case in cases)):
         parser.error("invalid workload, token count, sampling temperature or concurrency")
-    owned = {"--model", "--max-running", "--max-context", "--tokens-file", "--diag-gpu-trace", "--diag-gpu-ref", "--diag-batch-check"}
+    if (args.temperature > 3.4028234663852886e38 or not 0 <= args.top_k <= 0x7fffffff or
+            not math.isfinite(args.top_p) or not 0 < args.top_p <= 1 or
+            not math.isfinite(args.min_p) or not 0 <= args.min_p <= 1 or not 0 <= args.seed <= 0xffffffffffffffff or
+            struct.unpack("<f", struct.pack("<f", args.top_p))[0] == 0 or
+            args.min_p > 0 and struct.unpack("<f", struct.pack("<f", args.min_p))[0] == 0 or
+            args.temperature > 0 and struct.unpack("<f", struct.pack("<f", args.temperature))[0] == 0):
+        parser.error("sampling needs finite native float values, top-k in [0, 2147483647], top-p in (0, 1], "
+                     "min-p in [0, 1] and an unsigned 64-bit seed")
+    sampling = {key: getattr(args, key) for key in ("temperature", "top_k", "top_p", "min_p", "seed")}
+    owned = {"--model", "--max-running", "--max-context", "--tokens-file", "--diag-gpu-trace", "--diag-gpu-ref", "--diag-batch-check",
+             "--temperature", "--top-k", "--top-p", "--min-p", "--seed"}
     if any(word.split("=", 1)[0] in owned for word in extra):
-        parser.error("engine arguments cannot override the matrix's model, geometry or native diagnostic paths")
+        parser.error("engine arguments cannot override the matrix's model, geometry, sampling or native diagnostic paths")
     effective = set_args([], extra)
     if args.placement == "fixed":
         try:
@@ -268,6 +286,7 @@ def main(argv=None):
         parser.error("--profile changes dependent launch behavior; use external profiling for the production path")
     args.out.mkdir(parents=True, exist_ok=False)
     report = {"platform": platform.platform(), "runs": [], "placement": args.placement,
+              "sampling": sampling,
               "wire_logprob_precision": "six decimal places; native-check is the full-buffer comparison",
               "measurement_scope": WAVE_SCOPE, "command": invoked, "errors": []}
     status = 0
@@ -307,12 +326,12 @@ def main(argv=None):
                                 print(f"{directory.name} {label}", flush=True)
                                 block["current_run_result"] = str(directory / f"{label}.result.json")
                                 runs.append(run_configuration(binary, flags, prompts, args.tokens, directory, label,
-                                                              {"temperature": args.temperature, "seed": 1}, args.placement))
+                                                              sampling, args.placement))
                             block["summary"] = abba_report(runs, args.placement)
                             if args.placement == "fixed" and not block["summary"]["emitted_tokens_and_rounded_logprobs_identical"]:
                                 raise RuntimeError("controlled ABBA outputs differ; inspect native parity before accepting timings")
                             if not block["summary"]["timings_comparable"]:
-                                raise RuntimeError("ABBA request work or controlled residency differs; no timing ratio is reported")
+                                raise RuntimeError("ABBA continuation work or controlled residency differs; no timing ratio is reported")
                         configuration["status"] = "executed"
                     except (Exception, KeyboardInterrupt) as error:
                         configuration.update(status="failed", error=str(error))

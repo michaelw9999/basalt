@@ -17,6 +17,7 @@ import sys
 import tempfile
 import threading
 import time
+from contextlib import ExitStack
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -101,8 +102,15 @@ class RecordedEngine(ProcessEngine):
         self.stats_generation, self.stats_map, self.stats_cards = 0, None, ""
         try:
             super().__init__(str(binary), args, log=str(directory / f"{label}.engine.log"))
-        except BaseException:
-            self.wire.close()
+        except BaseException as error:
+            try:
+                super().close()
+            except BaseException as cleanup:
+                error.add_note(f"engine startup cleanup: {type(cleanup).__name__}: {cleanup}")
+            try:
+                self.wire.close()
+            except BaseException as cleanup:
+                error.add_note(f"protocol cleanup: {type(cleanup).__name__}: {cleanup}")
             raise
 
     def record(self, direction, text):
@@ -122,26 +130,66 @@ class RecordedEngine(ProcessEngine):
                         self.stats_cv.notify_all()
 
     def stats_snapshot(self, timeout=15.0):
-        """Two fresh idle maps drain routing deltas without changing expert placement."""
+        """Drain routing deltas and fence trailing INFO through a read-only PMATCH round trip."""
         deadline = time.monotonic() + timeout
-        for _ in range(2):
-            with self.stats_cv:
-                before = self.stats_generation
-            self._send("STATS")
-            with self.stats_cv:
-                while self.stats_generation <= before:
+        with ExitStack() as held:
+            for lock in (self.ctl, self.prompt_lock):
+                if not lock.acquire(timeout=max(0.0, deadline - time.monotonic())):
+                    raise RuntimeError("the idle STATS control channel is busy")
+                held.callback(lock.release)
+            proc, born, target = self.proc, self.gen, (self.proc, self._wlock())
+
+            def reply(channel):
+                while True:
                     left = deadline - time.monotonic()
-                    if left <= 0 or not self.alive():
-                        raise RuntimeError("the engine did not provide a fresh STATS snapshot")
-                    self.stats_cv.wait(min(left, .1))
-        with self.stats_cv:
-            while any(self.stats_map["routed"]):
-                left = deadline - time.monotonic()
-                if left <= 0 or not self.alive():
-                    raise RuntimeError("the idle STATS snapshot still contains routing work")
-                self.stats_cv.wait(min(left, .1))
-            return {**self.stats_map, "homes": list(self.stats_map["homes"]),
-                    "routed": list(self.stats_map["routed"]), "cards": self.stats_cards}
+                    if left <= 0 or self.gen != born or not self.alive():
+                        raise RuntimeError("the engine did not complete the STATS barrier")
+                    try:
+                        line = channel.get(timeout=min(left, .1))
+                    except queue.Empty:
+                        continue
+                    if line is None:
+                        raise RuntimeError("the engine ended during the STATS barrier")
+                    return line
+
+            handle, failure = None, None
+            try:
+                # PROMPTI holds only CPU token metadata. PMATCH runs on the main command FIFO; PROMPT/PHEAD do not.
+                self._send("PROMPTI 0", target=target)
+                words = reply(self.prompt_q).split()
+                if len(words) == 3 and words[0] == "PROMPT" and words[1].isdecimal() and int(words[1]) > 0:
+                    handle = int(words[1])
+                if handle is None or words[2:] != ["1"]:
+                    raise RuntimeError("the engine did not hold the STATS barrier prompt")
+                for _ in range(2):
+                    with self.stats_cv:
+                        before = self.stats_generation
+                    self._send("STATS", target=target)
+                    with self.stats_cv:
+                        while self.stats_generation <= before:
+                            left = deadline - time.monotonic()
+                            if left <= 0 or self.gen != born or not self.alive():
+                                raise RuntimeError("the engine did not provide a fresh STATS snapshot")
+                            self.stats_cv.wait(min(left, .1))
+                self._send(f"PMATCH {handle}", target=target)
+                if reply(self.lines).split()[:2] != ["PMATCH", str(handle)]:
+                    raise RuntimeError("the engine did not acknowledge the STATS barrier prompt")
+                with self.stats_cv:
+                    if any(self.stats_map["routed"]):
+                        raise RuntimeError("the idle STATS snapshot still contains routing work")
+                    return {**self.stats_map, "homes": list(self.stats_map["homes"]),
+                            "routed": list(self.stats_map["routed"]), "cards": self.stats_cards}
+            except BaseException as error:
+                failure = error
+                raise
+            finally:
+                if handle is not None and self.proc is proc and self.gen == born:
+                    try:
+                        self._send(f"PFREE {handle}", target=target)
+                    except BaseException as cleanup:
+                        if failure is None:
+                            raise
+                        failure.add_note(f"STATS prompt cleanup: {type(cleanup).__name__}: {cleanup}")
 
     def _ready_pump(self, proc, out, log=None):
         proc.stdin = RecordedStream(proc.stdin, "stdin", self.record)

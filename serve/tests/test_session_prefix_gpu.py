@@ -8,7 +8,9 @@ import sys
 import tempfile
 import threading
 import unittest
+from contextlib import ExitStack
 from pathlib import Path
+from types import SimpleNamespace
 from unittest import mock
 
 from serve.engine.mock import MockEngine
@@ -22,7 +24,121 @@ runner = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(runner)
 
 
+def stats_engine():
+    engine = runner.RecordedEngine.__new__(runner.RecordedEngine)
+    engine.wire, engine.wire_lock = io.StringIO(), threading.Lock()
+    engine.stats_cv = threading.Condition(engine.wire_lock)
+    engine.stats_generation, engine.stats_map, engine.stats_cards = 0, None, ""
+    engine.ctl, engine.prompt_lock = threading.Lock(), threading.Lock()
+    engine.prompt_q, engine.lines = queue.Queue(), queue.Queue()
+    engine.proc, engine.gen = object(), 1
+    engine.alive = mock.Mock(return_value=True)
+    return engine
+
+
 class SessionPrefixQualification(unittest.TestCase):
+    def test_close_is_safe_before_initialization_and_before_thread_start(self):
+        engine = runner.ProcessEngine.__new__(runner.ProcessEngine)
+        engine.close()
+        engine._start_done = threading.Event()
+        engine._start_narrator = threading.Thread(target=lambda: None)
+        engine.pump = threading.Thread(target=lambda: None)
+        log = engine.log = io.StringIO()
+        engine.close()
+        self.assertTrue(engine._start_done.is_set())
+        self.assertTrue(log.closed)
+
+    def test_failed_startup_reaps_its_child_and_narrator_and_preserves_the_exception(self):
+        module = sys.modules[runner.ProcessEngine.__module__]
+        real_popen, real_start, initialize = subprocess.Popen, threading.Thread.start, runner.ProcessEngine.__init__
+        other = real_popen([sys.executable, "-c", "import sys; sys.stdin.read()"], stdin=subprocess.PIPE,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        try:
+            for failure in ("ready interrupt", "pump start"):
+                with self.subTest(failure=failure), tempfile.TemporaryDirectory() as folder:
+                    directory = Path(folder)
+                    error = KeyboardInterrupt("interrupted READY") if failure == "ready interrupt" else RuntimeError("thread start failed")
+                    instances, children = [], []
+
+                    def construct(self, *args, **kwargs):
+                        instances.append(self)
+                        return initialize(self, *args, **kwargs)
+
+                    def spawn(_command, **kwargs):
+                        child = real_popen([sys.executable, "-u", "-c",
+                                            "import sys\nfor line in sys.stdin:\n if line.strip() == 'QUIT': break\n"], **kwargs)
+                        children.append(child)
+                        return child
+
+                    class InterruptedQueue(queue.Queue):
+                        def get(self, block=True, timeout=None):
+                            raise error
+
+                    def start(thread):
+                        if failure == "pump start" and thread._target is module.pump_lines:
+                            raise error
+                        return real_start(thread)
+
+                    try:
+                        with ExitStack() as patches:
+                            patches.enter_context(mock.patch.object(runner.ProcessEngine, "__init__", construct))
+                            patches.enter_context(mock.patch.object(subprocess, "Popen", spawn))
+                            patches.enter_context(mock.patch.object(threading.Thread, "start", start))
+                            if failure == "ready interrupt":
+                                patches.enter_context(mock.patch.object(module, "queue", SimpleNamespace(Queue=InterruptedQueue, Empty=queue.Empty)))
+                            with self.assertRaises(type(error)) as raised:
+                                runner.RecordedEngine("engine", [], directory, "failed")
+                        self.assertIs(raised.exception, error)
+                        self.assertEqual(len(children), 1)
+                        self.assertIsNotNone(children[0].poll())
+                        self.assertIsNone(other.poll())
+                        engine = instances[0]
+                        self.assertTrue(engine.wire.closed)
+                        self.assertTrue(engine._start_done.is_set())
+                        self.assertFalse(engine._start_narrator.is_alive())
+                        self.assertIsNone(engine.proc)
+                        self.assertIsNone(engine.log)
+                    finally:
+                        for child in children:
+                            if child.poll() is None:
+                                child.kill()
+                                child.wait(timeout=5)
+        finally:
+            other.stdin.close()
+            other.wait(timeout=5)
+
+    def test_constructor_preserves_failure_when_cleanup_also_fails(self):
+        with tempfile.TemporaryDirectory() as folder:
+            error = KeyboardInterrupt("interrupted before initialization")
+            with mock.patch.object(runner.ProcessEngine, "__init__", side_effect=error), \
+                    mock.patch.object(runner.ProcessEngine, "close", side_effect=RuntimeError("cleanup refused")) as close:
+                with self.assertRaises(KeyboardInterrupt) as raised:
+                    runner.RecordedEngine("engine", [], Path(folder), "early")
+            self.assertIs(raised.exception, error)
+            self.assertIn("cleanup refused", " ".join(error.__notes__))
+            close.assert_called_once_with()
+
+    def test_startup_log_close_error_cannot_replace_the_constructor_failure(self):
+        class FailingLog(io.StringIO):
+            def close(self):
+                super().close()
+                raise OSError("log close failed")
+
+        wire, log = io.StringIO(), FailingLog()
+        error = ValueError("initialization failed")
+
+        def construct(self, *_, **__):
+            self.log = log
+            raise error
+
+        with mock.patch.object(runner.ProcessEngine, "__init__", construct), mock.patch.object(Path, "open", return_value=wire):
+            with self.assertRaises(ValueError) as raised:
+                runner.RecordedEngine("engine", [], Path("output"), "early")
+        self.assertIs(raised.exception, error)
+        self.assertIn("log close failed", " ".join(error.__notes__))
+        self.assertTrue(log.closed)
+        self.assertTrue(wire.closed)
+
     def test_prompt_lengths_exact_shared_boundaries_and_vocabulary_validation(self):
         self.assertEqual(runner.repeat_ids([1, 2, 3], 8), [1, 2, 3, 1, 2, 3, 1, 2])
         prompts = runner.shared_prompts(list(range(8)), 16384)
@@ -146,31 +262,113 @@ class SessionPrefixQualification(unittest.TestCase):
         self.assertEqual(raised.exception.rows, [None, None])
 
     def test_stats_snapshot_consumes_two_fresh_maps_and_the_latest_card_counts(self):
-        engine = runner.RecordedEngine.__new__(runner.RecordedEngine)
-        engine.wire, engine.wire_lock = io.StringIO(), threading.Lock()
-        engine.stats_cv = threading.Condition(engine.wire_lock)
-        engine.stats_generation, engine.stats_map, engine.stats_cards = 0, None, ""
-        engine.alive = mock.Mock(return_value=True)
+        engine = stats_engine()
         commands = []
 
-        def send(command):
+        def send(command, **_):
             commands.append(command)
-            engine.record("stdout", f"XMAP experts 3 012 {1 if len(commands) == 1 else 0},0,0\n")
-            engine.record("stdout", f"INFO cards=0000:01:00.0/{len(commands)}/-/10/100\n")
+            if command == "PROMPTI 0":
+                engine.prompt_q.put("PROMPT 17 1")
+            elif command == "STATS":
+                count = commands.count("STATS")
+                engine.record("stdout", f"XMAP experts 3 012 {1 if count == 1 else 0},0,0\n")
+                engine.record("stdout", f"INFO cards=0000:01:00.0/{count}/-/10/100\n")
+            elif command == "PMATCH 17":
+                engine.lines.put("PMATCH 17 0:100")
 
         engine._send = send
         got = engine.stats_snapshot()
-        self.assertEqual(commands, ["STATS", "STATS"])
+        self.assertEqual(commands, ["PROMPTI 0", "STATS", "STATS", "PMATCH 17", "PFREE 17"])
         self.assertEqual(got["generation"], 2)
         self.assertEqual(got["routed"], [0, 0, 0])
         self.assertIn("/2/-/10/100", got["cards"])
-        engine._send = mock.Mock()
-        with self.assertRaisesRegex(RuntimeError, "fresh STATS"):
-            engine.stats_snapshot(timeout=0)
-        engine._send = lambda _: engine.record("stdout", "XMAP experts 3 012 1,0,0\n")
-        with self.assertRaisesRegex(RuntimeError, "routing work"):
-            engine.stats_snapshot(timeout=0)
+        self.assertFalse(engine.ctl.locked())
+        self.assertFalse(engine.prompt_lock.locked())
         engine.wire.close()
+
+    def test_stats_snapshot_waits_for_asynchronous_trailing_info_before_its_barrier(self):
+        engine = stats_engine()
+        commands, answers = queue.Queue(), queue.Queue()
+        trailing, barrier, release, freed = (threading.Event() for _ in range(4))
+
+        def send(command, **_):
+            commands.put(command)
+            if command == "PMATCH 17":
+                barrier.set()
+
+        def output():
+            count = 0
+            while (command := commands.get()) is not None:
+                if command == "PROMPTI 0":
+                    engine.prompt_q.put("PROMPT 17 1")
+                elif command == "STATS":
+                    count += 1
+                    engine.record("stdout", "XMAP experts 3 012 0,0,0\n")
+                    if count == 2:
+                        trailing.set()
+                        if not release.wait(3):
+                            return
+                    engine.record("stdout", f"INFO cards=0000:01:00.0/{count}/-/10/100\n")
+                elif command == "PMATCH 17":
+                    engine.lines.put("PMATCH 17 0:100")
+                elif command == "PFREE 17":
+                    freed.set()
+
+        def snapshot():
+            try:
+                answers.put(engine.stats_snapshot(timeout=3))
+            except BaseException as error:
+                answers.put(error)
+
+        engine._send = send
+        pump, caller = threading.Thread(target=output), threading.Thread(target=snapshot)
+        pump.start()
+        caller.start()
+        try:
+            self.assertTrue(trailing.wait(2))
+            self.assertTrue(barrier.wait(2))
+            self.assertTrue(answers.empty())
+            release.set()
+            got = answers.get(timeout=2)
+            self.assertIsInstance(got, dict)
+            self.assertIn("/2/-/10/100", got["cards"])
+            self.assertTrue(freed.wait(2))
+        finally:
+            release.set()
+            caller.join(4)
+            commands.put(None)
+            pump.join(4)
+            engine.wire.close()
+        self.assertFalse(caller.is_alive())
+        self.assertFalse(pump.is_alive())
+
+    def test_stats_barrier_failures_free_the_prompt_and_release_control(self):
+        for defect in ("no map", "routing", "no barrier", "wrong handle", "EOF", "cleanup"):
+            with self.subTest(defect=defect):
+                engine = stats_engine()
+                commands = []
+
+                def send(command, **_):
+                    commands.append(command)
+                    if command == "PROMPTI 0":
+                        engine.prompt_q.put("PROMPT 17 1")
+                    elif command == "STATS" and defect != "no map":
+                        engine.record("stdout", f"XMAP experts 3 012 {1 if defect == 'routing' else 0},0,0\n")
+                    elif command == "PMATCH 17" and defect != "no barrier":
+                        engine.lines.put(None if defect == "EOF" else "PMATCH 18" if defect in ("wrong handle", "cleanup") else "PMATCH 17")
+                    elif command == "PFREE 17" and defect == "cleanup":
+                        raise RuntimeError("prompt free failed")
+
+                engine._send = send
+                with self.assertRaises(RuntimeError) as raised:
+                    engine.stats_snapshot(timeout=.02)
+                self.assertEqual(commands[-1], "PFREE 17")
+                self.assertFalse(engine.ctl.locked())
+                self.assertFalse(engine.prompt_lock.locked())
+                if defect == "cleanup":
+                    self.assertIn("acknowledge", str(raised.exception))
+                    self.assertIn("prompt free failed", " ".join(raised.exception.__notes__))
+                engine.wire.close()
 
     def test_complete_qualification_uses_real_scheduling_and_records_every_protocol_line(self):
         with tempfile.TemporaryDirectory() as directory:

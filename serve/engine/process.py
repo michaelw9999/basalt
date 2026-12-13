@@ -211,6 +211,7 @@ class ProcessEngine(EngineControl, EngineSlots, EngineBatch, EngineSolo, EngineP
             if "wlock" not in self.__dict__:
                 self.wlock = threading.Lock()            # serializes stdin writes
         self.pump, self.err_pump, self.log = None, None, None
+        self._start_done, self._start_narrator = None, None
         if "sleep_lock" not in self.__dict__:            # sleep, wake and close never overlap, across restarts too
             self.sleep_lock = threading.RLock()
         self.ended, self.unloaded = True, True
@@ -243,16 +244,16 @@ class ProcessEngine(EngineControl, EngineSlots, EngineBatch, EngineSolo, EngineP
             Path(log).parent.mkdir(parents=True, exist_ok=True)   # open() creates the file, not its folder: a deleted cache dir must not wedge the start
             self._rotate_log(log)
         self.log = open(log, "a", encoding="utf-8") if log else subprocess.DEVNULL
-        loading = threading.Event()                     # set once READY: stops the narrator
+        loading = self._start_done = threading.Event()   # close can stop a partially initialized narrator
         kv_rooms: list = []                             # INFO kv_room words, all in before READY: the narrator's kv line
         log_start = os.path.getsize(log) if log else 0  # where this start's log lines begin
         self.log_start = log_start
         if log:
             visible = (env or os.environ).get("CUDA_VISIBLE_DEVICES", "")
             gpus = [int(x) for x in visible.split(",") if x.strip().isdigit()]
-            narrator = threading.Thread(target=narrate_start, args=(log, os.path.getsize(log), loading),
-                                        kwargs={"gpus": gpus, "on_progress": self._note_load, "kv_rooms": kv_rooms},
-                                        daemon=True)
+            narrator = self._start_narrator = threading.Thread(
+                target=narrate_start, args=(log, os.path.getsize(log), loading),
+                kwargs={"gpus": gpus, "on_progress": self._note_load, "kv_rooms": kv_rooms}, daemon=True)
             narrator.start()
         sink = None if log else ProcessEngine.stderr_sink
         stamped = log and self.log
@@ -832,7 +833,16 @@ class ProcessEngine(EngineControl, EngineSlots, EngineBatch, EngineSolo, EngineP
 
     def close(self):
         """End the engine: QUIT, then terminate, then kill, 20 s each; EngineStuck if it still runs."""
-        if self.proc is None:
+        if (done := getattr(self, "_start_done", None)) is not None:
+            done.set()
+        narrator = getattr(self, "_start_narrator", None)
+        if narrator is not None and narrator.ident is not None and narrator is not threading.current_thread():
+            narrator.join(timeout=2)
+        if getattr(self, "proc", None) is None:
+            log = getattr(self, "log", None)
+            if log not in (None, subprocess.DEVNULL):
+                log.close()
+                self.log = None
             return
         with self.sleep_lock:                        # a sleep in progress ends first
             proc = self.proc
@@ -883,9 +893,9 @@ class ProcessEngine(EngineControl, EngineSlots, EngineBatch, EngineSolo, EngineP
             if proc is not None and not exited:
                 exited = proc.poll() is not None
             if exited:
-                if self.pump is not None:
+                if self.pump is not None and self.pump.ident is not None:
                     self.pump.join(timeout=2)
-                if self.err_pump is not None:
+                if self.err_pump is not None and self.err_pump.ident is not None:
                     self.err_pump.join(timeout=2)
                 pump_alive = self.pump is not None and self.pump.is_alive()
                 err_alive = self.err_pump is not None and self.err_pump.is_alive()
