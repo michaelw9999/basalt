@@ -211,10 +211,49 @@ void suite(int mode) {
         for (int sessions : {1, 2, 3, 4, 6, 8, 12, 16, 24, 32}) {
             f.window(std::vector<int>(sessions, 1), f.prefix + 11);
             parity(f, "identical selected prefix", sessions == 2);
-            if (sessions >= 2) dispatched(f, true);
+            const bool expect_coop = sessions >= 2 && (mode == 6 || (mode == 1 && f.coop[0].k_scale_cells > 0));
+            if (sessions >= 2) dispatched(f, expect_coop);
+            if (expect_coop) {
+                const auto fl = dispatch_flags(f);
+                const int spans = (f.cap + k::kQsaCoopSpan - 1) / k::kQsaCoopSpan;
+                require(fl[15] == 1 && fl[16] == 0, "partial tail span 16 must stay ordinary while full span 15 cooperates");
+                require(fl[spans + 15] == 1 && fl[spans + 16] == 0, "peer partial tail flag mismatch");
+            }
             f.window(std::vector<int>(sessions, 1), f.prefix + 11, 1, true);
             parity(f, "diverse private continuations", sessions == 6);
             if (sessions == 32) isolated_rows(f);
+        }
+        if (mode == 6) {
+            // Single-entry difference inside an otherwise identical span must fall back cleanly on just that span.
+            f.window({1, 1}, f.prefix + 11, 0);
+            const int saved_id = f.ids[1 * f.cap + 127];
+            f.ids[1 * f.cap + 127] = saved_id - 1;
+            f.d_ids.put(f.ids);
+            parity(f, "single-entry difference disables span 0 only", true);
+            const auto fl1 = dispatch_flags(f);
+            require(fl1[0] == 0 && fl1[1] == 1, "single-entry mismatch did not fall back on span 0 while preserving span 1");
+            // Nonadjacent pair (0 and 3) with identical spans while inner rows (1 and 2) diverge.
+            f.window({1, 1, 1, 1}, f.prefix + 11, 4);
+            const int32_t lim = std::min(f.coop[0].k_cells, f.coop[0].v_cells);
+            for (int r = 0; r < 4; ++r) {
+                f.coop[r] = {};
+                if (r == 0 || r == 3) {
+                    f.coop[r].peer = (r == 0 ? 3 : 0);
+                    f.coop[r].k_cells = f.coop[r].v_cells = lim;
+                }
+            }
+            for (int off = 0; off < 256; ++off) f.ids[3 * f.cap + off] = f.ids[0 * f.cap + off];
+            f.d_coop.put(f.coop); f.d_ids.put(f.ids);
+            parity(f, "nonadjacent identical sparse pair", true);
+            const auto fl_na = dispatch_flags(f);
+            const int spans = (f.cap + k::kQsaCoopSpan - 1) / k::kQsaCoopSpan;
+            require(fl_na[0] == 1 && fl_na[3 * spans] == 1 && fl_na[1 * spans] == 0, "nonadjacent pair flag mismatch");
+            // Mixed dense-sparse pair: dense row (pos=2000 -> width==n_kv) paired with sparse row must fall back.
+            f.window({1, 1}, 2000, 0);
+            f.steps[1 * k::kStepCount + k::kStepNKv] = f.prefix + 11;
+            f.d_steps.put(f.steps);
+            parity(f, "mixed dense-sparse pair falls back", true);
+            dispatched(f, false);
         }
         for (int start : {0, 1, 30, 31, 32, 126, 127, 128, 2047, 2050, 2051}) {
             f.window({1, 3, 2, 4, 1, 6}, start, 1);
@@ -244,6 +283,7 @@ void suite(int mode) {
         Fixture grouped(mode, 8192, 6, 1, false, 20, 19);
         grouped.window({2, 3, 4, 1, 6, 2}, grouped.prefix + 11, 1);
         parity(grouped, "grouped layer pages and strided indexer", true);
+        if (mode == 1 || mode == 6) dispatched(grouped, true);
         graph_lifecycle(grouped);
     }
     {
@@ -265,10 +305,26 @@ void suite(int mode) {
         scales.window({1, 1, 1, 1, 1, 1}, scales.prefix + 11, 1);
         require(scales.coop[0].k_scale_cells > 0, "scale fixture did not share a physical granule");
         parity(scales, "shared codes and independent scale boundaries", true);
+        dispatched(scales, true);
         scales.slots[1]->key_scale.overwrite(3 * 8, 8, 8231, &scales.reservoir);
         scales.certificates();
         require(scales.coop[1].k_scale_cells == 0, "private scale page retained sharing certificate");
         parity(scales, "shared codes with private scale rewrite", true);
+        const auto fl6 = dispatch_flags(scales);
+        const int spans = (scales.cap + k::kQsaCoopSpan - 1) / k::kQsaCoopSpan;
+        for (int sp = 0; sp < spans; ++sp)
+            require(fl6[1 * spans + sp] == 0, "row with privatized key scale kept cooperative attention");
+
+        Fixture scales2(mode, 131072, 2);
+        scales2.window({1, 1}, scales2.prefix + 11, 0);
+        parity(scales2, "two-slot INT8 identical sparse with shared scales", true);
+        dispatched(scales2, true);
+        scales2.slots[1]->key_scale.overwrite(3 * 8, 8, 9137, &scales2.reservoir);
+        scales2.certificates();
+        require(scales2.coop[0].k_scale_cells == 0 && scales2.coop[1].k_scale_cells == 0,
+                "two-slot private scale rewrite retained sharing certificate");
+        parity(scales2, "two-slot INT8 private scale falls back completely", true);
+        dispatched(scales2, false);
     }
 }
 

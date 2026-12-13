@@ -36,40 +36,42 @@ inline Traffic staging_traffic(const Fixture& f, bool observed = false) {
         const int cell = f.ids[(size_t) row * f.cap + ordinal];
         return cell >= 0 && f.slots[f.rows[row].slot]->pages[cell / f.page_size] >= 0;
     };
+    const auto span_identical = [&](int row, int peer, int span) {
+        if (peer < 0 || peer >= row || (f.mode != 1 && f.mode != 6)) return false;
+        const int e0 = span * k::kQsaCoopSpan;
+        if (e0 + k::kQsaCoopSpan > f.cap) return false;
+        const int w0 = f.steps[row * k::kStepCount + k::kStepWidth];
+        const int nkv0 = f.steps[row * k::kStepCount + k::kStepNKv];
+        const int w1 = f.steps[peer * k::kStepCount + k::kStepWidth];
+        const int nkv1 = f.steps[peer * k::kStepCount + k::kStepNKv];
+        const int lim = k::qsa_coop_span_limit(f.coop[row], f.mode == 6);
+        if (w0 >= nkv0 || w1 >= nkv1 || e0 + k::kQsaCoopSpan > w0 || e0 + k::kQsaCoopSpan > w1 || lim <= 0) return false;
+        for (int off = 0; off < k::kQsaCoopSpan; ++off) {
+            const int ord = e0 + off;
+            if (!valid(row, ord) || !valid(peer, ord)) return false;
+            const int cell = f.ids[(size_t) row * f.cap + ord];
+            const int other = f.ids[(size_t) peer * f.cap + ord];
+            const int page = f.slots[f.rows[row].slot]->pages[cell / f.page_size];
+            const int other_page = f.slots[f.rows[peer].slot]->pages[other / f.page_size];
+            if (!k::qsa_coop_cell(cell, other, page, other_page, f.page_size, lim, f.page_mul)) return false;
+        }
+        return true;
+    };
     for (int row = 0; row < (int) f.rows.size(); ++row) {
         const auto& descriptor = f.coop[row];
         const int peer = descriptor.peer;
         const int width = f.steps[row * k::kStepCount + k::kStepWidth];
         for (int ordinal = 0; ordinal < width; ++ordinal) {
             if (!valid(row, ordinal)) continue;
-            const int cell = f.ids[(size_t) row * f.cap + ordinal];
-            const int page = f.slots[f.rows[row].slot]->pages[cell / f.page_size];
+            const int sp = ordinal / k::kQsaCoopSpan;
+            const bool exact_span = span_identical(row, peer, sp);
+            const bool reused = exact_span && (!observed || flags[(size_t) row * spans + sp] == 1);
             const std::array<int, 4> bytes{f.code_row, f.code_row, f.mode == 1 ? 8 : 0, f.mode == 1 ? 8 : 0};
-            const std::array<int, 4> bounds{descriptor.k_cells, descriptor.v_cells,
-                                           descriptor.k_scale_cells, descriptor.v_scale_cells};
             for (int part = 0; part < 4; ++part) {
                 if (!bytes[part]) continue;
                 const uint64_t moved = (uint64_t) bytes[part] * f.kv_heads;
                 result.independent += moved;
-                bool reused = false;
-                if (peer >= 0 && peer < row && f.mode != 0 &&
-                    (!observed || flags[(size_t) row * spans + ordinal / k::kQsaCoopSpan])) {
-                    const int first = ordinal / k::kQsaCoopTile * k::kQsaCoopTile;
-                    int lo = first, hi = first + k::kQsaCoopTile;
-                    const int peer_width = f.steps[peer * k::kStepCount + k::kStepWidth];
-                    while (lo < hi) {
-                        const int mid = lo + (hi - lo) / 2;
-                        const int other = mid < peer_width ? f.ids[(size_t) peer * f.cap + mid] : INT32_MAX;
-                        if (other < cell) lo = mid + 1;
-                        else hi = mid;
-                    }
-                    if (lo < first + k::kQsaCoopTile && valid(peer, lo)) {
-                        const int other = f.ids[(size_t) peer * f.cap + lo];
-                        const int other_page = f.slots[f.rows[peer].slot]->pages[other / f.page_size];
-                        reused = k::qsa_coop_cell(cell, other, page, other_page, f.page_size, bounds[part], f.page_mul);
-                    }
-                    result.comparable += moved;
-                }
+                if (peer >= 0 && peer < row && (f.mode == 1 || f.mode == 6)) result.comparable += moved;
                 if (reused) result.shared += moved;
                 else result.scheduled += moved;
             }

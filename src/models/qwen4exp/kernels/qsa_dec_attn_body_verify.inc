@@ -129,7 +129,7 @@ template <int RP> struct VCombine {
 // RP rows a block, NW warps (two a row, the rest only stage and expand), STG tiles staged ahead
 // FP4: the pools are NVFP4 rows (rotated K/V, q arrives rotated): the raw 144-byte rows are staged into the int8 slots
 // and each 32-value block is decoded once to the fp16 tile (E2M1 value x E4M3 scale per 16, exact in fp16)
-template <int RP, int NW, int STG, bool SEG, bool FP4, bool SKIP>
+template <int RP, int NW, int STG, bool SEG, bool FP4, bool COOP>
 __device__ __forceinline__ void verify_attn_dev(AttnArgs a, int span, int kvh, int z) {
     if constexpr (G == 8) {
         using Sm = VSmemOf<STG, FP4>;
@@ -140,33 +140,51 @@ __device__ __forceinline__ void verify_attn_dev(AttnArgs a, int span, int kvh, i
         pdl_launch_dependents();
         pdl_wait();
         const int t = threadIdx.x, lane = t & 31, warp = t >> 5, gid = lane >> 2;
+        const int64_t payload = (int64_t) a.n_chunks * a.n_kv_heads * G * (HD + 2);
+        const bool write_flag = COOP && kvh == 0 && t == 0 && (a.stride - payload >= a.n_chunks);
+        const auto set_diag = [&](int v) {
+            if (write_flag) cooperative_flags(a, z)[span] = v;
+        };
         int first = 0, len = a.n_rows;
         if constexpr (SEG) {
             const QsaSeg rw = a.tab.rows[z];
-            if (rw.slot < 0) return;
+            if (rw.slot < 0) { set_diag(0); return; }
             first = rw.first;
             len = rw.len;
         }
-        if constexpr (SKIP) if (cooperative_flags(a, z)[span]) return;
-        // the packet of RP rows z falls in; it runs as one block when every row selects its whole prefix
-        const int leader = first + (z - first) / RP * RP;
-        const int pend = min(leader + RP, first + len);
-        bool all_prefix = true;
-        int max_ids = 0;
-        for (int r = leader; r < pend; ++r) {
-            const int32_t* st = a.steps + (size_t) r * kStepCount;
-            const int w = __ldg(st + kStepWidth);
-            all_prefix = all_prefix && w == __ldg(st + kStepNKv);
-            if constexpr (SKIP) all_prefix = all_prefix && !cooperative_flags(a, r)[span];
-            max_ids = max(max_ids, w);
+        bool same_span = false;
+        int peer = -1;
+        if constexpr (COOP && SEG && G == 8 && RP == 2 && NW == 4) {
+            peer = cooperative_peer<FP4>(a, z);
+            same_span = cooperative_span_match<FP4>(a, z, peer, span);
+            set_diag(same_span ? 1 : 0);
+            if (same_span && peer < z) return;
         }
-        int r0 = leader, nr = pend - leader;
-        if (!all_prefix) {
-            r0 = z;
-            nr = 1;
-            max_ids = __ldg(a.steps + (size_t) z * kStepCount + kStepWidth);
-        } else if (z != leader) {
-            return;
+        int r0 = z, nr = 1, max_ids = 0;
+        bool all_prefix = false;
+        if (same_span) {
+            nr = 2;
+            max_ids = span * VSPAN + VSPAN;
+        } else {
+            // the packet of RP rows z falls in; it runs as one block when every row selects its whole prefix
+            const int leader = first + (z - first) / RP * RP;
+            const int pend = min(leader + RP, first + len);
+            all_prefix = true;
+            for (int r = leader; r < pend; ++r) {
+                const int32_t* st = a.steps + (size_t) r * kStepCount;
+                const int w = __ldg(st + kStepWidth);
+                all_prefix = all_prefix && w == __ldg(st + kStepNKv);
+                max_ids = max(max_ids, w);
+            }
+            r0 = leader;
+            nr = pend - leader;
+            if (!all_prefix) {
+                r0 = z;
+                nr = 1;
+                max_ids = __ldg(a.steps + (size_t) z * kStepCount + kStepWidth);
+            } else if (z != leader) {
+                return;
+            }
         }
         const int e0 = span * VSPAN;
         if (e0 >= max_ids) return;   // the merge reads only the spans a row's width reaches
@@ -175,7 +193,7 @@ __device__ __forceinline__ void verify_attn_dev(AttnArgs a, int span, int kvh, i
         const int32_t* ids = a.ids + (size_t) r0 * a.cap;
         const int g = warp >> 1, w = warp & 1;   // this warp's row of the packet and its 16 entries of each tile
         const bool live = g < nr && g < RP;
-        const int row = r0 + (live ? g : 0);
+        const int row = same_span ? (g ? peer : z) : (r0 + (live ? g : 0));
         const int n_ids = __ldg(a.steps + (size_t) row * kStepCount + kStepWidth);
         // the query heads as the B operand (dimensions x heads), fp16
         VerifyRow calc;
@@ -284,9 +302,9 @@ __device__ __forceinline__ void verify_attn_dev(AttnArgs a, int span, int kvh, i
     }
 }
 
-template <int RP, int NW, int STG, bool SEG, bool FP4 = false, bool SKIP = false>
+template <int RP, int NW, int STG, bool SEG, bool FP4 = false, bool COOP = false>
 __global__ void __launch_bounds__(32 * NW) verify_attn(AttnArgs a) {
-    verify_attn_dev<RP, NW, STG, SEG, FP4, SKIP>(a, blockIdx.x, blockIdx.y, blockIdx.z);
+    verify_attn_dev<RP, NW, STG, SEG, FP4, COOP>(a, blockIdx.x, blockIdx.y, blockIdx.z);
 }
 
 // One query head of one row: verify_attn's chunks (one a span) in ascending order, in the log2 domain.
@@ -421,18 +439,11 @@ template <bool SEG, bool FP4 = false> void verify_attn_launch(AttnArgs a, int n_
         launch_pdl(k, grid, dim3(32 * VNW_ONE), bytes, st, a);
     } else {
         if constexpr (SEG && G == 8) {
-            const int64_t payload = (int64_t) a.n_chunks * a.n_kv_heads * G * (HD + 2);
-            if (a.tab.coop && a.stride - payload >= a.n_chunks) {
-                launch_pdl(cooperative_prepare<FP4>, dim3((unsigned) a.n_chunks, 1, (unsigned) n_rows),
-                           dim3(128), 0, st, a);
+            if (a.tab.coop) {
                 constexpr auto k = verify_attn<VRP_WIDE, VNW_WIDE, VSTG_WIDE, SEG, FP4, true>;
                 constexpr size_t bytes = sizeof(VSmemOf<VSTG_WIDE, FP4>);
                 opt_in_merge<14 + FP4>(k, bytes);
                 launch_pdl(k, grid, dim3(32 * VNW_WIDE), bytes, st, a);
-                constexpr auto cooperative = verify_attn_cooperative<FP4>;
-                constexpr size_t shared = sizeof(CoopSmem<FP4>);
-                opt_in_merge<16 + FP4>(cooperative, shared);
-                launch_pdl(cooperative, grid, dim3(128), shared, st, a);
             } else ordinary();
         } else ordinary();
     }

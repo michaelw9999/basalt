@@ -115,7 +115,7 @@ void Verifier::stage_cooperative(const int* slots, const int* lens, int segments
         if (!is_qsa_layer(*g_, layer)) continue;
         const int ordinal = qi++;
         if (layer < lb_) continue;
-        const bool attention = false;
+        const bool attention = shape.head_dim == 256 && shape.n_head_kv > 0 && shape.n_head == 8 * shape.n_head_kv;
         const bool indexer = shape.idx_dim == 128;
         std::fill(state.bounds.begin(), state.bounds.end(), SharedPrefixBounds{});
         for (int i = 0; i < segments; ++i) {

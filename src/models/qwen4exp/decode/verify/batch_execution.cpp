@@ -92,16 +92,23 @@ bool Verifier::stage_batch(const int* slots, const int* lens, int S, const int32
     bm_used_[Rb] = ++bm_tick_;
     static const bool coop_diag = basalt::core::exp_flag("qsa_coop_diag", 0) != 0;
     if (coop_diag && S >= 2 && cooperative_) {
-        static uint64_t diag_calls = 0;
-        static uint32_t diag_last_mask = UINT32_MAX;
+        thread_local uint64_t diag_calls = 0;
+        thread_local uint32_t diag_last_mask = UINT32_MAX;
         if (diag_calls < 6 || (diag_calls % 64u) == 0 || cooperative_mask_ != diag_last_mask) {
             diag_last_mask = cooperative_mask_;
             const int nl = std::min(cooperative_->layers, 16);
-            int idx_layers = 0, attn_layers = 0;
+            int idx_layers = 0, attn_layers = 0, attn_paired = 0;
             int idx_rows = 0, idx_sources = 0, cta_hits = 0, cta_reads = 0;
             int64_t min_blocks = -1, max_blocks = 0;
             for (int l = 0; l < nl; ++l) {
-                if (cooperative_mask_ & (uint32_t{1} << l)) ++attn_layers;
+                if (cooperative_mask_ & (uint32_t{1} << l)) {
+                    ++attn_layers;
+                    if (attn_layers == 1) {
+                        const auto* rows_a = cooperative_->host + (size_t) l * (size_t) cooperative_->capacity;
+                        for (int r = 0; r < R; ++r)
+                            if (rows_a[r].peer >= 0) ++attn_paired;
+                    }
+                }
                 if (!(cooperative_mask_ & (uint32_t{1} << (16 + l)))) continue;
                 ++idx_layers;
                 if (idx_layers == 1) {
@@ -117,7 +124,7 @@ bool Verifier::stage_batch(const int* slots, const int* lens, int S, const int32
                             max_blocks = std::max<int64_t>(max_blocks, blk);
                         }
                     }
-                    // Effective adjacent register-cache reuse per 16-query CTA chunk (MQS=16 in block_scores_seg_dev).
+                    // Predicted adjacent register-cache reuse per 16-query CTA chunk (MQS=16 in block_scores_seg_dev).
                     for (int q0 = 0; q0 < R; q0 += 16) {
                         int cached = -1;
                         const int qend = std::min(R, q0 + 16);
@@ -131,10 +138,10 @@ bool Verifier::stage_batch(const int* slots, const int* lens, int S, const int32
                 }
             }
             basalt::log::info("basalt verify",
-                "qsa_coop_diag n=%llu cap=%d S=%d R=%d mask=0x%08x attn_l=%d idx_l=%d idx_rows=%d/%d srcs=%d cta_reuse=%d/%d blks=%lld..%lld pos0=%lld",
-                (unsigned long long) diag_calls, (int) captured_only, S, R, cooperative_mask_, attn_layers, idx_layers,
-                idx_rows, R, idx_sources, cta_hits, cta_hits + cta_reads, (long long) std::max<int64_t>(0, min_blocks),
-                (long long) max_blocks, (long long) pos0[0]);
+                "qsa_coop_diag n=%llu cap=%d S=%d R=%d mask=0x%08x attn_l=%d attn_paired=%d/%d idx_l=%d idx_rows=%d/%d srcs=%d pred_cta_reuse=%d/%d blks=%lld..%lld pos0=%lld",
+                (unsigned long long) diag_calls, (int) captured_only, S, R, cooperative_mask_, attn_layers,
+                attn_paired, R, idx_layers, idx_rows, R, idx_sources, cta_hits, cta_hits + cta_reads,
+                (long long) std::max<int64_t>(0, min_blocks), (long long) max_blocks, (long long) pos0[0]);
         }
         ++diag_calls;
     }

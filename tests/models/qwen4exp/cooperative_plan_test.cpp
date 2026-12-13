@@ -123,25 +123,18 @@ bool predicates() {
            check(!k::qsa_coop_cell(0, 0, 0, 0, -1, 1), "negative page size accepted");
 }
 
-bool work_floor() {
-    if (!check(!k::qsa_coop_use(UINT32_MAX, UINT32_MAX, 0, 256, 2), "empty span enabled cooperation") ||
-        !check(!k::qsa_coop_use(UINT32_MAX, UINT32_MAX, 257, 256, 2), "oversized span enabled cooperation") ||
-        !check(!k::qsa_coop_use(UINT32_MAX, UINT32_MAX, 128, 0, 2), "zero row width enabled cooperation") ||
-        !check(!k::qsa_coop_use(UINT32_MAX, UINT32_MAX, 128, 256, 0), "zero head count enabled cooperation") ||
-        !check(!k::qsa_coop_use(0, UINT32_MAX, 128, 256, 2), "scale-only savings crossed the code work floor") ||
-        !check(!k::qsa_coop_use(UINT32_MAX, UINT32_MAX, 128, UINT32_MAX, UINT32_MAX),
-               "minimum payload multiplication overflowed")) return false;
-    std::mt19937 rng(0xc00a11);
-    for (int trial = 0; trial < 50000; ++trial) {
-        const uint32_t codes = rng() % 65537, scales = rng() % 4097;
-        const uint32_t entries = 1 + rng() % 256, heads = 1 + rng() % 16;
-        const uint32_t row = trial & 1 ? 256 : 144;
-        const uint64_t saved = ((uint64_t) codes + scales) * heads;
-        const uint64_t metadata = (uint64_t) entries * (heads + 1) * 64 + (4 * heads + 2) * sizeof(int32_t);
-        const bool expected = codes >= (uint64_t) 32 * row && saved > metadata;
-        if (!check(k::qsa_coop_use(codes, scales, entries, row, heads) == expected,
-                   "analytical payload/metadata crossover mismatch")) return false;
-    }
+bool span_identity_bounds() {
+    k::QsaCoopRow r;
+    if (!check(k::qsa_coop_span_limit(r, true) == 0 && k::qsa_coop_span_limit(r, false) == 0,
+               "empty bounds yielded positive span limit")) return false;
+    r.k_cells = 512; r.v_cells = 256; r.k_scale_cells = 0; r.v_scale_cells = 256;
+    if (!check(k::qsa_coop_span_limit(r, true) == 256, "NVFP4 ignored code certificate intersection") ||
+        !check(k::qsa_coop_span_limit(r, false) == 0, "INT8 ignored missing K scale certificate")) return false;
+    r.k_scale_cells = 192; r.v_scale_cells = 160;
+    if (!check(k::qsa_coop_span_limit(r, false) == 160, "INT8 ignored scale certificate intersection")) return false;
+    r.k_cells = -5;
+    if (!check(k::qsa_coop_span_limit(r, true) == 0 && k::qsa_coop_span_limit(r, false) == 0,
+               "negative bound yielded positive limit")) return false;
     return true;
 }
 
@@ -356,7 +349,7 @@ bool union_and_softmax() {
 }  // namespace
 
 int main() {
-    if (!predicates() || !work_floor() || !graph_selection() || !selection_fixture() || !boundaries() || !groups() || !union_and_softmax())
+    if (!predicates() || !span_identity_bounds() || !graph_selection() || !selection_fixture() || !boundaries() || !groups() || !union_and_softmax())
         return 1;
     std::printf("cooperative plan: %d checks passed\n", checks);
     return 0;
