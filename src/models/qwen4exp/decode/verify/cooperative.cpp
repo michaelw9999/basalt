@@ -35,7 +35,7 @@ uint64_t certified_rows(const QsaState& a, const QsaState& b, const void* ap, co
 }
 
 SharedPrefixBounds shared_bounds(const QsaState& a, const QsaState& b, const basalt::kernels::QsaShapes& shape,
-                                 std::array<BackingPrefixCache, 5>& cache) {
+                                 std::array<BackingPrefixCache, 5>& cache, bool attention_bounds) {
     SharedPrefixBounds out;
     if (a.kv_mode != 0 || b.kv_mode != 0 || a.map.ctl || b.map.ctl ||
         a.page_mul <= 0 || a.page_mul != b.page_mul || !a.page_table || !b.page_table ||
@@ -51,16 +51,18 @@ SharedPrefixBounds shared_bounds(const QsaState& a, const QsaState& b, const bas
         const uint64_t cap = (uint64_t) std::max<int64_t>(0, std::min<int64_t>({a.max_cells, b.max_cells, INT32_MAX}));
         return (int32_t) (std::min(pages, cap / (uint64_t) shape.page_size) * (uint64_t) shape.page_size);
     };
-    if (a.kv_int8 && !a.kv_q4 && !a.kv_hybrid && !a.kv_k8v5) {
-        out.k_cells = cells(a.k_q, b.k_q, (uint64_t) shape.head_dim, 0);
-        out.v_cells = cells(a.v_q, b.v_q, (uint64_t) shape.head_dim, 1);
-        const uint64_t scales = (uint64_t) (shape.head_dim / basalt::kernels::KV_Q8_GROUP) * sizeof(uint16_t);
-        out.k_scale_cells = cells(a.k_scale, b.k_scale, scales, 2);
-        out.v_scale_cells = cells(a.v_scale, b.v_scale, scales, 3);
-    } else if (a.kv_q4 && a.kv_fp4 && a.kv_rot && !a.kv_hybrid && !a.kv_k8v5) {
-        const uint64_t row = (uint64_t) (shape.head_dim / basalt::kernels::QK4_0) * sizeof(basalt::kernels::block_q4_0);
-        out.k_cells = cells(a.k_q4, b.k_q4, row, 0);
-        out.v_cells = cells(a.v_q4, b.v_q4, row, 1);
+    if (attention_bounds) {
+        if (a.kv_int8 && !a.kv_q4 && !a.kv_hybrid && !a.kv_k8v5) {
+            out.k_cells = cells(a.k_q, b.k_q, (uint64_t) shape.head_dim, 0);
+            out.v_cells = cells(a.v_q, b.v_q, (uint64_t) shape.head_dim, 1);
+            const uint64_t scales = (uint64_t) (shape.head_dim / basalt::kernels::KV_Q8_GROUP) * sizeof(uint16_t);
+            out.k_scale_cells = cells(a.k_scale, b.k_scale, scales, 2);
+            out.v_scale_cells = cells(a.v_scale, b.v_scale, scales, 3);
+        } else if (a.kv_q4 && a.kv_fp4 && a.kv_rot && !a.kv_hybrid && !a.kv_k8v5) {
+            const uint64_t row = (uint64_t) (shape.head_dim / basalt::kernels::QK4_0) * sizeof(basalt::kernels::block_q4_0);
+            out.k_cells = cells(a.k_q4, b.k_q4, row, 0);
+            out.v_cells = cells(a.v_q4, b.v_q4, row, 1);
+        }
     }
     if (shape.idx_dim > 0 && a.idx_pooled_stride == b.idx_pooled_stride && a.idx_pooled_stride >= shape.idx_dim) {
         const uint64_t stride = (uint64_t) a.idx_pooled_stride * sizeof(float);
@@ -113,6 +115,8 @@ void Verifier::stage_cooperative(const int* slots, const int* lens, int segments
         if (!is_qsa_layer(*g_, layer)) continue;
         const int ordinal = qi++;
         if (layer < lb_) continue;
+        const bool attention = false;
+        const bool indexer = shape.idx_dim == 128;
         std::fill(state.bounds.begin(), state.bounds.end(), SharedPrefixBounds{});
         for (int i = 0; i < segments; ++i) {
             const int a = slots[i];
@@ -123,13 +127,12 @@ void Verifier::stage_cooperative(const int* slots, const int* lens, int segments
                 // Canonical direction keeps a reordered batch on the same certificate cache entry.
                 const int lo = std::min(a, b), hi = std::max(a, b);
                 auto& cache = state.cache[(size_t) ordinal * pairs + (size_t) lo * (size_t) state.slots + (size_t) hi];
-                const auto bounds = a == lo ? shared_bounds(sa, sb, shape, cache) : shared_bounds(sb, sa, shape, cache);
+                const auto bounds = a == lo ? shared_bounds(sa, sb, shape, cache, attention)
+                                            : shared_bounds(sb, sa, shape, cache, attention);
                 state.bounds[(size_t) a * (size_t) state.slots + (size_t) b] = bounds;
                 state.bounds[(size_t) b * (size_t) state.slots + (size_t) a] = bounds;
             }
         }
-        const bool attention = shape.head_dim == 256 && shape.n_head_kv > 0 && shape.n_head == 8 * shape.n_head_kv;
-        const bool indexer = shape.idx_dim == 128;
         const unsigned kinds = plan_cooperative_rows(state.rows.data(), count, state.slots, state.bounds.data(),
             (int) shape.idx_block, attention, indexer, state.host + (size_t) ordinal * (size_t) state.capacity);
         if (kinds & CooperateAttention) cooperative_mask_ |= uint32_t{1} << ordinal;
