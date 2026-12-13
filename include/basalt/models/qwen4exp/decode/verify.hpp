@@ -40,6 +40,7 @@
 #include <atomic>
 #include <chrono>
 #include <map>
+#include <memory>
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -53,6 +54,7 @@ class LoadPlan;
 class NativeHead;
 class PeerExperts;
 struct DecMoe;
+struct QsaCooperativeState;
 
 /// The CPU pool for a window: x_f (n_tok, n_embd), ids (n_tok, k) -> out (n_tok * k, n_embd), hit rows zeroed.
 using PoolMultiFn = void (*)(void* user, const float* x_f, const int32_t* ids, int64_t n_tok, int64_t k, float* out,
@@ -149,7 +151,7 @@ public:
     /// Called before a batch window's graphs are captured (they take device memory): the engine makes `bytes` of room above
     /// its reserve, as the elastic KV does, or says why not. Null: no room is made.
     std::function<bool(uint64_t bytes, std::string& err)> graph_room;
-    Verifier() = default;
+    Verifier();
     ~Verifier();
     /// Frees the window's device graphs and arenas, so the card's room is back. The window cannot run again after it.
     /// Each card's memory is freed on that card.
@@ -219,12 +221,14 @@ public:
                (segmented_rows == 0 || (batch_dm_ && segmented_rows <= dm_rows_));
     }
     bool zero_doorbell() const { return ar_on(); }   // every window plans its experts on the device (no host-planned rows)
-    /// The R-row batch window's graphs (this doorbell variant) and its commit's are captured: such a window captures nothing.
+    /// Ordinary batch graphs and both commits are held; a pipelined window always has a capture-free choice.
     bool batch_rows_held(int R) const {
         const int rb = batch_graph_rows(R);
-        const auto x = exec_bm_.find(bkey(rb));
+        const auto x = exec_bm_.find(bkey(rb, 0));
         const auto c = commit_bm_.find(rb);
-        return x != exec_bm_.end() && x->second != nullptr && c != commit_bm_.end() && c->second != nullptr;
+        const auto g = commit_gm_.find(rb);
+        return x != exec_bm_.end() && x->second != nullptr && c != commit_bm_.end() && c->second != nullptr &&
+               g != commit_gm_.end() && g->second != nullptr;
     }
     /// A slot's QSA K/V is streamed from RAM (batch windows resolve it before they attend).
     bool batch_streamed() const { return batch_stream_; }
@@ -401,7 +405,7 @@ public:
                        PoolMultiFn pool, void* user, int32_t* out, std::string& err);
     /// This stage's part of run_slot_segs only: its window, no next stage.  `out` is filled when this is the last stage.
     bool run_slot_segs_one(const int* slots, const int* lens, int S, const int32_t* tokens, const int64_t* pos0,
-                           PoolMultiFn pool, void* user, int32_t* out, std::string& err);
+                           PoolMultiFn pool, void* user, int32_t* out, std::string& err, bool captured_only = false);
     /// Keep the first n_keep[s] (1..lens[s]) rows of segment s: its slot's state advances by those tokens only and
     /// is exactly what a solo commit of that many leaves.
     bool commit_slots(const int* n_keep, std::string& err);
@@ -582,15 +586,15 @@ private:
     std::vector<SessionState*> slots_;
     bool batch_rec_ = false;               ///< record_window is capturing a batch window
     bool last_batch_ = false;              ///< the last run was a batch window (set_plan_slot: one group)
-    /// One window graph per (hand-off base, row count, doorbell variant) and one commit graph per row count.  Which
-    /// slots the rows are is data (the staged segment tables), so a membership change re-records nothing.
+    /// Window graphs depend on row count, doorbell mode and layers with sharing; commits depend only on row count.
+    /// Session membership, physical-prefix limits and query pairing are refreshed through staged tables.
     std::map<uint64_t, cudaGraphExec_t> exec_bm_;
     std::map<int, cudaGraphExec_t> commit_bm_;   // the indexer, PLE and table commits, on the window's stream
     std::map<int, cudaGraphExec_t> commit_gm_;   // the GDN commit, on the commit stream
     std::map<int, uint64_t> bm_used_;     ///< the window counter of each row count's last window (the graphs the least lately used go first)
     uint64_t bm_tick_ = 0;
-    /// Destroys the graphs of the row count whose last window is the oldest (not `keep`, not the last window's): the device
-    /// cannot hold another row count's. False when none is left to give up.
+    /// Releases an older variant of `keep`, then the least recently used unprotected row count. Its current variant
+    /// and the last window's commit graphs remain live. False when none is left to give up.
     bool evict_batch_graph(int keep);
     int last_rows_[basalt::kernels::kVerifyMaxT] = {};                ///< the slot of each row of the last batch window
     const int32_t* bh_d_ = nullptr;        ///< set_batch_history
@@ -598,7 +602,8 @@ private:
     int last_nseg_ = 0, last_seg_slot_[basalt::kernels::kVerifyMaxT] = {}, last_seg_len_[basalt::kernels::kVerifyMaxT] = {};   ///< its segments
     std::chrono::steady_clock::time_point commit_t0_;   ///< commit_slots_begin
     std::vector<int> commit_next_keep_;                 ///< its counts, for the next stage
-    uint64_t bkey(int S) const { return (uint64_t) S << 32 | (ar_off_ ? (1ull << 63) : 0ull); }
+    uint64_t bkey(int S, uint32_t sharing) const { return (uint64_t) S << 32 | (ar_off_ ? (1ull << 63) : 0ull) | sharing; }
+    uint64_t bkey(int S) const { return bkey(S, cooperative_mask_); }
     /// Instantiates a finished batch capture as the executable of a new key.
     bool instantiate_batch(cudaGraphExec_t& ex, cudaGraph_t graph, std::string& err, bool priority = false);
     std::vector<basalt::kernels::SamplerParams> slot_sp_;
@@ -624,6 +629,12 @@ private:
     basalt::kernels::QsaSeg* d_qrows_ = nullptr;   ///< kQsaSegMaxRows row entries, then the segment entries
     basalt::kernels::QsaSeg* d_qsegs_ = nullptr;
     std::vector<basalt::kernels::QsaSegSlot*> d_qslots_;   ///< per QSA layer ordinal: [slot] (null outside the stage)
+    std::unique_ptr<QsaCooperativeState> cooperative_;
+    uint32_t cooperative_mask_ = 0;   ///< per-layer attention and indexer graph variants
+    bool init_cooperative(void* storage, int slots, int layers, std::string& err);
+    void stage_cooperative(const int* slots, const int* lens, int segments, const int64_t* pos);
+    const basalt::kernels::QsaCoopRow* cooperative_rows(int layer, bool attention) const;
+    void copy_cooperative_inputs(int rows, void* stream);
     float** d_ple_slots_ = nullptr;        ///< each slot's PLE history
     float* ple_work_ = nullptr;            ///< each row's PLE history while the window runs
     bool batch_dm_ = false;                ///< a batch window runs the device-planned tail
@@ -635,7 +646,8 @@ private:
     bool capture_commit_batch(int R, std::string& err);
     bool capture_commit_side_batch(int R, std::string& err);
     bool capture_commit_gdn_batch(int R, std::string& err);
-    bool stage_batch(const int* slots, const int* lens, int S, const int32_t* tokens, const int64_t* pos0, std::string& err);
+    bool stage_batch(const int* slots, const int* lens, int S, const int32_t* tokens, const int64_t* pos0,
+                     std::string& err, bool captured_only);
     /// A zero-doorbell batch window's PLE rows are gathered after its graph is launched (the graph reads them behind the hand-off's
     /// flag): stage_batch leaves their keys here and run_slot_segs gathers them before ar_handoff.
     std::vector<uint32_t> ple_defer_keys_;

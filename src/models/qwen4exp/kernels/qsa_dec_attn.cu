@@ -17,6 +17,7 @@
 #include <atomic>
 #include <type_traits>
 #include <cfloat>
+#include <climits>
 #include <cstdio>
 #include <cstdlib>
 #include "basalt/log.hpp"

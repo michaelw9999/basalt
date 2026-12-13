@@ -27,7 +27,7 @@ namespace {
 
 // init_slots' device arena for S sessions under windows of up to max_t rows: where each of its parts starts, and its bytes
 struct SlotsArena {
-    uint64_t tail_snap, segb, segf, qrows, ple_slots, ple_work, qslots, bytes;
+    uint64_t tail_snap, segb, segf, qrows, ple_slots, ple_work, qslots, cooperative, bytes;
     SlotsArena(const ModelGeometry& g, int64_t S, int64_t max_t) {
         using namespace basalt::kernels;
         const int64_t CB = 2 + max_t, TS = (shapes_of(g).idx_block - 1) * g.idx_key_dim, nQ = std::max<int64_t>(g.n_qsa_layers(), 1);
@@ -39,7 +39,8 @@ struct SlotsArena {
         ple_slots = up(qrows + (uint64_t) (kQsaSegMaxRows + kVerifyMaxT) * sizeof(QsaSeg));
         ple_work = up(ple_slots + (uint64_t) S * sizeof(float*));
         qslots = up(ple_work + (uint64_t) max_t * NG_HIST * ple_hc_dim() * sizeof(float));
-        bytes = qslots + (uint64_t) nQ * S * sizeof(QsaSegSlot);
+        cooperative = up(qslots + (uint64_t) nQ * S * sizeof(QsaSegSlot));
+        bytes = cooperative + (S > 1 ? (uint64_t) nQ * max_t * sizeof(QsaCoopRow) : 0);
     }
 };
 
@@ -154,7 +155,7 @@ bool Verifier::init_slots(const std::vector<SessionState*>& slots, std::string& 
                 QsaSegSlot& e = hs[(size_t) i];
                 e.k_pool = st.k_pool; e.v_pool = st.v_pool; e.k_q = st.k_q; e.v_q = st.v_q;
                 e.k_scale = st.k_scale; e.v_scale = st.v_scale; e.k_q80 = st.k_q80; e.v_q51 = st.v_q51;
-                e.page_table = st.page_table; e.host = st.host;
+                e.page_table = st.page_table; e.host = st.host; e.page_mul = st.page_mul;
                 e.k_q4 = st.k_q4; e.v_q4 = st.v_q4; e.kv_fp4 = st.kv_fp4;   // null unless the pools are 4-bit
                 if (st.kv_mode == 1) e.map = st.map;   // a resident slot keeps the null map the resolve skips
                 e.tail = st.idx_tail; e.dead = st.idx_dead; e.pooled = st.idx_pooled;
@@ -168,6 +169,7 @@ bool Verifier::init_slots(const std::vector<SessionState*>& slots, std::string& 
         }
     }
     slots_ = slots;
+    if (!init_cooperative((uint8_t*) d + at.cooperative, (int) S, (int) nQ, err)) return false;
     batch_dm_ = dm_ != nullptr;
     slot_sp_.assign(slots.size(), sampling_);   // greedy until set_slot_sampling
     basalt::log::info("basalt verify", "batch windows of up to %lld sequences (layers [%lld, %lld))%s", (long long) S,

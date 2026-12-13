@@ -9,6 +9,8 @@
 // bits): a row's selection splits into 128-entry spans, each one chunk of the merge, and a block takes the rows of one
 // sequence that select their whole prefix together, sharing the staged tiles. A row's result depends only on the
 // row, so it is the same bits at any window width and beside any other rows.
+// A segment table can certify shared physical prefix ranges across independent rows. Paired rows stage a bounded
+// union while retaining their original selection ordinals, tile boundaries, masks and private accumulators.
 //
 // The merge walks only the chunks the query's width reaches and can apply the sigmoid gate with
 // native_qsa_gate_apply's arithmetic.

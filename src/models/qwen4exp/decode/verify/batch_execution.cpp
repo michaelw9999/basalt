@@ -1,4 +1,5 @@
 #include "common.hpp"
+#include "batch_graph_plan.hpp"
 #include "expert_plan.hpp"
 #include "diagnostics.hpp"
 #include "basalt/core/device_copy.hpp"
@@ -33,7 +34,7 @@ uint64_t Verifier::batch_graph_charge() const {
 }
 
 bool Verifier::stage_batch(const int* slots, const int* lens, int S, const int32_t* tokens, const int64_t* pos0,
-                           std::string& err) {
+                           std::string& err, bool captured_only) {
     using namespace basalt::kernels;
     if (!commit_flush(err)) return false;
     if (early_) { err = "verify: commit_early committed a window the session never kept"; return false; }
@@ -59,21 +60,33 @@ bool Verifier::stage_batch(const int* slots, const int* lens, int S, const int32
             err = "verify: slot " + std::to_string(slots[s]) + " runs past its context";
             return false;
         }
-    // a row count's graphs are captured by its first window, with room made for them first (they are never warmed). The
-    // room can send experts out of the cache, which turns the window from the zero-doorbell graph to the doorbell one: the
-    // graph is chosen again after it, the doorbell graph's room made in turn, and the choice made last (#1566)
-    const auto room_for = [&] {
+    stage_cooperative(slots, lens, S, pos0);
+    int Rb = batch_graph_rows(R);
+    if (captured_only) {
+        if (!ar_on()) { err = "verify: a pipelined window cannot ring the host"; return false; }
+        const auto held = [](const auto& graphs, auto key) {
+            const auto at = graphs.find(key);
+            return at != graphs.end() && at->second != nullptr;
+        };
+        const auto choice = choose_held_batch_graph(cooperative_mask_, held(exec_bm_, bkey(Rb)),
+            held(exec_bm_, bkey(Rb, 0)), held(commit_bm_, Rb), held(commit_gm_, Rb));
+        if (!choice.ready) { err = "verify: a pipelined window's graphs are not held"; return false; }
+        cooperative_mask_ = choice.sharing;
+    } else {
+        // Making graph room can change expert placement and the doorbell variant, so choose again after it.
+        const auto room_for = [&] {
+            if (!refresh_ar(err)) return false;
+            const int rb = batch_graph_rows(R);
+            if (!graph_room || (exec_bm_[bkey(rb)] != nullptr && commit_bm_[rb] != nullptr && commit_gm_[rb] != nullptr)) return true;
+            if (graph_room(kBatchGraphBytes, err)) return true;
+            err.clear();
+            return evict_batch_graph(rb);
+        };
+        if (!room_for() || !room_for()) return false;
         if (!refresh_ar(err)) return false;
-        const int rb = batch_graph_rows(R);
-        if (!graph_room || (exec_bm_[bkey(rb)] != nullptr && commit_bm_[rb] != nullptr && commit_gm_[rb] != nullptr)) return true;
-        if (graph_room(kBatchGraphBytes, err)) return true;
-        err.clear();   // the cache cannot give more: a row count that has not run lately gives up its graphs instead
-        return evict_batch_graph(rb);
-    };
-    if (!room_for() || !room_for()) return false;
-    if (!refresh_ar(err)) return false;
-    const int Rb = batch_graph_rows(R);
-    if (!capture_batch(Rb, err) || !capture_commit_batch(Rb, err)) return false;
+        Rb = batch_graph_rows(R);
+        if (!capture_batch(Rb, err) || !capture_commit_batch(Rb, err)) return false;
+    }
     bm_used_[Rb] = ++bm_tick_;
     const Clock::time_point t0 = Clock::now();
     const QsaShapes s = shapes_of(g);
@@ -158,13 +171,13 @@ bool Verifier::stage_batch(const int* slots, const int* lens, int S, const int32
 }
 
 bool Verifier::run_slot_segs_one(const int* rows, const int* lens, int S, const int32_t* tokens, const int64_t* pos,
-                                 PoolMultiFn pool, void* user, int32_t* out, std::string& err) {
+                                 PoolMultiFn pool, void* user, int32_t* out, std::string& err, bool captured_only) {
     using namespace basalt::kernels;
     const OnDevice on_device(device_);
     const ModelGeometry& g = *g_;
     if (gs_live_ && !gs_move(false, err)) return false;
     gs_split_ = false;
-    if (!stage_batch(rows, lens, S, tokens, pos, err)) return false;
+    if (!stage_batch(rows, lens, S, tokens, pos, err, captured_only)) return false;
     const int R = last_t_;   // the window's rows
     const bool dm = tail_on() && batch_dm_ && R <= dm_rows_;
     if (dm && !dm_begin(err, nullptr)) return false;

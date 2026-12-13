@@ -143,7 +143,8 @@ bool Session::batch_forward_stage0(const basalt::model::BatchView& v, std::strin
     const int c = e_.stage_chain();
     ++e_.stage_calls_;
     Engine::WinArgs& w = e_.split_w_[c];
-    w.piped = true;
+    // A reserve that remapped KV has landed the older worker; this staged call may refresh its graph normally.
+    w.piped = e_.o.diag_batch_check || e_.pipe_ok_;
     if (!e_.o.diag_batch_check) {   // a serve job (after the driver's own capable check): the upkeep count and the log line's
         ++e_.pipe_since_upkeep_;
         ++e_.bt_pipe;

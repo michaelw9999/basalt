@@ -15,20 +15,23 @@
 namespace basalt::kernels {
 namespace {
 constexpr int MQS = 16;   // queries of one CTA row
-__global__ void __launch_bounds__(SCORE_WARPS * 32) block_scores_seg_kernel(QsaSegTable tab,
-                                                                            const float* __restrict__ q_idx,
-                                                                            const int32_t* __restrict__ steps, int nq,
-                                                                            int64_t max_blocks, float* __restrict__ out,
-                                                                            int skip_identity) {
+template <bool COOP>
+__device__ __forceinline__ void block_scores_seg_dev(QsaSegTable tab,
+                                                    const float* __restrict__ q_idx,
+                                                    const int32_t* __restrict__ steps, int nq,
+                                                    int64_t max_blocks, float* __restrict__ out,
+                                                    int skip_identity, int bx, int by) {
     __shared__ __align__(16) float qs[MQS * IDX_HEADS * IDX_DIM];
     __shared__ int64_t s_nkv[MQS], s_nbid[MQS];
     __shared__ const float* s_pooled[MQS];
     __shared__ int s_ps[MQS];
     __shared__ const float* s_dead[MQS];
+    __shared__ int s_index_row[MQS], s_index_blocks[MQS];
+    const QsaSeg* const all_rows = tab.rows;
+    const int q0 = by * MQS;
     pdl_launch_dependents();
     pdl_wait();
     {   // this CTA row's queries: rows [y MQS, y MQS + MQS) of the call (a launch of gridDim.y rows scores gridDim.y MQS)
-        const int q0 = (int) blockIdx.y * MQS;
         if (q0 >= nq) return;
         tab.rows += q0;
         q_idx += (size_t) q0 * IDX_HEADS * IDX_DIM;
@@ -49,6 +52,7 @@ __global__ void __launch_bounds__(SCORE_WARPS * 32) block_scores_seg_kernel(QsaS
             s_pooled[threadIdx.x] = nullptr;
             s_ps[threadIdx.x] = 0;
             s_dead[threadIdx.x] = nullptr;
+            if constexpr (COOP) s_index_row[threadIdx.x] = -1;
         } else {
             const QsaSegSlot& sl = tab.slots[slot];
             s_nkv[threadIdx.x] = steps[threadIdx.x * kStepCount + kStepNKv];
@@ -56,21 +60,43 @@ __global__ void __launch_bounds__(SCORE_WARPS * 32) block_scores_seg_kernel(QsaS
             s_pooled[threadIdx.x] = sl.pooled;
             s_ps[threadIdx.x] = sl.pooled_stride;
             s_dead[threadIdx.x] = sl.dead;
+            if constexpr (COOP) {
+                const QsaCoopRow c = tab.coop[q0 + threadIdx.x];
+                int source = c.index_row;
+                if (source < 0 || source >= tab.n_rows || c.index_blocks <= 0 ||
+                    c.index_blocks > sl.max_cells / R || sl.map.ctl || !sl.pooled ||
+                    sl.pooled_stride < IDX_DIM) source = -1;
+                if (source >= 0) {
+                    const int src_slot = all_rows[source].slot;
+                    if (src_slot < 0 || tab.slots[src_slot].map.ctl ||
+                        !tab.slots[src_slot].pooled || tab.slots[src_slot].pooled_stride != sl.pooled_stride ||
+                        c.index_blocks > tab.slots[src_slot].max_cells / R) source = -1;
+                }
+                s_index_row[threadIdx.x] = source;
+                s_index_blocks[threadIdx.x] = c.index_blocks;
+            }
         }
     }
     __syncthreads();
     int64_t top = -1;
     for (int q = 0; q < nq; ++q) top = s_nbid[q] > top ? s_nbid[q] : top;
-    if ((int64_t) blockIdx.x * SCORE_WARPS > top) return;
+    if ((int64_t) bx * SCORE_WARPS > top) return;
     for (int i = threadIdx.x; i < nq * IDX_HEADS * IDX_DIM; i += blockDim.x) qs[i] = q_idx[i];
     __syncthreads();
     const int lane = threadIdx.x & 31;
     const int64_t wstride = (int64_t) gridDim.x * SCORE_WARPS;
-    for (int64_t b = (int64_t) blockIdx.x * SCORE_WARPS + (threadIdx.x >> 5); b <= top && b < max_blocks; b += wstride) {
+    for (int64_t b = (int64_t) bx * SCORE_WARPS + (threadIdx.x >> 5); b <= top && b < max_blocks; b += wstride) {
+        int cached = -1;
+        float4 cached_key{};
         for (int qi = 0; qi < nq; ++qi) {
             const int64_t n_bid = s_nbid[qi];
             if (b > n_bid) continue;
-            const float4 k4 = *reinterpret_cast<const float4*>((b == n_bid ? s_dead[qi] : s_pooled[qi] + b * s_ps[qi]) + lane * 4);
+            float4 k4;
+            int source = -1;
+            if constexpr (COOP) if (b < n_bid && b < s_index_blocks[qi]) source = s_index_row[qi];
+            if (COOP && source >= 0 && source == cached) k4 = cached_key;
+            else k4 = *reinterpret_cast<const float4*>((b == n_bid ? s_dead[qi] : s_pooled[qi] + b * s_ps[qi]) + lane * 4);
+            if constexpr (COOP) if (source >= 0) { cached = source; cached_key = k4; }
             const float* q = qs + qi * IDX_HEADS * IDX_DIM + lane * 4;
             float score = 0.0f;
 #pragma unroll
@@ -87,6 +113,14 @@ __global__ void __launch_bounds__(SCORE_WARPS * 32) block_scores_seg_kernel(QsaS
             }
         }
     }
+}
+
+template <bool COOP>
+__global__ void __launch_bounds__(SCORE_WARPS * 32) block_scores_seg_kernel(QsaSegTable tab,
+                                                                        const float* q_idx, const int32_t* steps,
+                                                                        int nq, int64_t max_blocks, float* out,
+                                                                        int skip_identity) {
+    block_scores_seg_dev<COOP>(tab, q_idx, steps, nq, max_blocks, out, skip_identity, blockIdx.x, blockIdx.y);
 }
 
 // The xor butterfly's sums (pairing O = 16, 8, 4, 2, 1) of the C values a lane holds, transposed: while C > 1 the lane

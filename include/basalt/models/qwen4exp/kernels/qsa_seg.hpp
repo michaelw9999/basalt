@@ -22,6 +22,7 @@
 #include "basalt/models/qwen4exp/kernels/kv_stream.hpp"
 #include "basalt/models/qwen4exp/kernels/native_qsa_indexer.hpp"
 #include "basalt/models/qwen4exp/kernels/qsa.hpp"
+#include "basalt/models/qwen4exp/kernels/qsa_coop.hpp"
 #include "basalt/models/qwen4exp/kernels/qsa_dec_fused.hpp"
 #include "basalt/models/qwen4exp/kernels/qsa_decode_attn.hpp"
 #include "basalt/models/qwen4exp/kernels/rope_scaling.hpp"
@@ -51,6 +52,7 @@ struct QsaSegSlot {
     int32_t pooled_stride = 0;                        ///< floats from a pooled row to the next
     uint8_t *k_q4 = nullptr, *v_q4 = nullptr;   ///< NVFP4 pools; the host copies travel in `host`
     bool kv_fp4 = false;                        ///< the pools hold NVFP4 (E2M1 + E4M3/16)
+    int32_t page_mul = 1;                       ///< resident logical page stride in pool pages
 
     QSA_SEG_HD QsaAttnPools pools() const {
         QsaAttnPools p;
@@ -76,6 +78,8 @@ struct QsaSegTable {
     const QsaSeg* rows = nullptr;
     const QsaSeg* segs = nullptr;
     int n_rows = 0, n_seg = 0;
+    // Refreshed before each window; null keeps the independent-row launches.
+    const QsaCoopRow* coop = nullptr;
 };
 
 /// Rows and segments of one batch window the segment tables hold (the verifier's kVerifyMaxT).

@@ -176,6 +176,16 @@ bool Verifier::capture_commit_gdn_batch(int R, std::string& err) {
 }
 
 bool Verifier::evict_batch_graph(int keep) {
+    // A changed sharing layout can replace a graph without changing its row count. Its commit graphs remain valid.
+    for (auto x = exec_bm_.begin(); x != exec_bm_.end(); ++x) {
+        const int r = (int) ((x->first >> 32) & 0x7fffffffu);
+        if (r != keep || x->first == bkey(keep) || x->second == nullptr) continue;
+        (void) cudaDeviceSynchronize();
+        cudaGraphExecDestroy(x->second);
+        exec_bm_.erase(x);
+        basalt::log::info("basalt verify", "the device is full: an older %d-row batch variant is given up", keep);
+        return true;
+    }
     int victim = -1;
     uint64_t at = UINT64_MAX;
     for (const auto& kv : exec_bm_) {
@@ -187,8 +197,11 @@ bool Verifier::evict_batch_graph(int keep) {
     }
     if (victim < 0) return false;
     (void) cudaDeviceSynchronize();
-    auto x = exec_bm_.find(bkey(victim));
-    if (x != exec_bm_.end()) { if (x->second != nullptr) cudaGraphExecDestroy(x->second); exec_bm_.erase(x); }
+    for (auto x = exec_bm_.begin(); x != exec_bm_.end();) {
+        if ((int) ((x->first >> 32) & 0x7fffffffu) != victim) { ++x; continue; }
+        if (x->second != nullptr) cudaGraphExecDestroy(x->second);
+        x = exec_bm_.erase(x);
+    }
     auto gc = commit_gm_.find(victim);
     if (gc != commit_gm_.end()) { if (gc->second != nullptr) cudaGraphExecDestroy(gc->second); commit_gm_.erase(gc); }
     auto c = commit_bm_.find(victim);

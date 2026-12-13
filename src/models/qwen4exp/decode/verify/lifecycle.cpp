@@ -1,5 +1,6 @@
 #include "basalt/core/device_copy.hpp"
 #include "common.hpp"
+#include "cooperative.hpp"
 #include "basalt/models/qwen4exp/shape.hpp"
 #include "expert_plan.hpp"
 #include "diagnostics.hpp"
@@ -100,6 +101,8 @@ bool route_tally_read(int64_t n, std::vector<uint32_t>& out) {
 }
 
 
+Verifier::Verifier() = default;
+
 Verifier::~Verifier() {
     const Verifier* self = this;
     g_diag_verifier.compare_exchange_strong(self, nullptr);
@@ -140,6 +143,7 @@ Verifier::~Verifier() {
         if (kv.second) cudaGraphExecDestroy(kv.second);
     for (auto& kv : commit_gm_)
         if (kv.second) cudaGraphExecDestroy(kv.second);
+    cooperative_.reset();
     if (arena_b_) cudaFree(arena_b_);
     if (logit_bias_device_) cudaFree(logit_bias_device_);
     if (row_bias_device_) cudaFree(row_bias_device_);
@@ -211,6 +215,8 @@ void Verifier::give_back() {
     exec_bm_.clear();
     commit_bm_.clear();
     bm_used_.clear();
+    cooperative_.reset();
+    cooperative_mask_ = 0;
     if (arena_b_) { cudaFree(arena_b_); arena_b_ = nullptr; }
     if (arena_) { cudaFree(arena_); arena_ = nullptr; }
 }
