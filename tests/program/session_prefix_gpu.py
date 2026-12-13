@@ -23,7 +23,9 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 from serve.api.logprobs import REQUEST_KEY  # noqa: E402
+from serve.engine.console import parse_xmap  # noqa: E402
 from serve.engine.process import ProcessEngine, WakeEvent  # noqa: E402
+from serve.engine.process_lines import engine_line, info_facts  # noqa: E402
 from tools.batch_identity import fixture_ids  # noqa: E402
 from tools.greedy_identity import set_args  # noqa: E402
 from tools.model_file import ModelFile  # noqa: E402
@@ -95,6 +97,8 @@ class RecordedEngine(ProcessEngine):
     def __init__(self, binary, args, directory, label):
         self.wire = (directory / f"{label}.protocol.jsonl").open("w", encoding="utf-8")
         self.wire_lock = threading.Lock()
+        self.stats_cv = threading.Condition(self.wire_lock)
+        self.stats_generation, self.stats_map, self.stats_cards = 0, None, ""
         try:
             super().__init__(str(binary), args, log=str(directory / f"{label}.engine.log"))
         except BaseException:
@@ -106,6 +110,38 @@ class RecordedEngine(ProcessEngine):
             if not self.wire.closed:
                 self.wire.write(json.dumps({"time": time.monotonic(), "direction": direction, "text": text}) + "\n")
                 self.wire.flush()
+            if direction == "stdout":
+                for raw in text.splitlines():
+                    line = engine_line(raw)
+                    if line.startswith("INFO "):
+                        self.stats_cards = info_facts(line).get("cards", self.stats_cards)
+                    if parsed := parse_xmap(line):
+                        self.stats_generation += 1
+                        self.stats_map = {"kind": parsed[0], "total": parsed[1], "homes": parsed[2],
+                                          "routed": parsed[3], "generation": self.stats_generation}
+                        self.stats_cv.notify_all()
+
+    def stats_snapshot(self, timeout=15.0):
+        """Two fresh idle maps drain routing deltas without changing expert placement."""
+        deadline = time.monotonic() + timeout
+        for _ in range(2):
+            with self.stats_cv:
+                before = self.stats_generation
+            self._send("STATS")
+            with self.stats_cv:
+                while self.stats_generation <= before:
+                    left = deadline - time.monotonic()
+                    if left <= 0 or not self.alive():
+                        raise RuntimeError("the engine did not provide a fresh STATS snapshot")
+                    self.stats_cv.wait(min(left, .1))
+        with self.stats_cv:
+            while any(self.stats_map["routed"]):
+                left = deadline - time.monotonic()
+                if left <= 0 or not self.alive():
+                    raise RuntimeError("the idle STATS snapshot still contains routing work")
+                self.stats_cv.wait(min(left, .1))
+            return {**self.stats_map, "homes": list(self.stats_map["homes"]),
+                    "routed": list(self.stats_map["routed"]), "cards": self.stats_cards}
 
     def _ready_pump(self, proc, out, log=None):
         proc.stdin = RecordedStream(proc.stdin, "stdin", self.record)
@@ -118,22 +154,34 @@ class RecordedEngine(ProcessEngine):
         finally:
             with self.wire_lock:
                 self.wire.close()
+                self.stats_cv.notify_all()
 
 
-def run_wave(engine, prompts, max_new=OUTPUT_TOKENS):
+class WaveFailure(RuntimeError):
+    def __init__(self, failures, rows):
+        super().__init__("; ".join(failures))
+        self.rows = rows
+
+
+def run_wave(engine, prompts, max_new=OUTPUT_TOKENS, sampling=None):
+    if not prompts or max_new < 1:
+        raise ValueError("a request wave needs prompts and a positive token budget")
     ready = threading.Barrier(len(prompts))
     answers, cancels, threads = queue.Queue(), [WakeEvent() for _ in prompts], []
 
     def request(index, ids):
-        tokens, probabilities = [], []
-        start, first = time.monotonic(), None
+        tokens, probabilities, token_times = [], [], []
+        start, first = None, None
         try:
             ready.wait(timeout=30)
-            for token in engine.generate(ids, max_new, {"temperature": 0, REQUEST_KEY: 5}, cancels[index]):
+            start = time.monotonic()
+            parameters = {"temperature": 0, **(sampling or {}), REQUEST_KEY: 5}
+            for token in engine.generate(ids, max_new, parameters, cancels[index]):
                 if token is None:
                     continue
                 first = time.monotonic() if first is None else first
                 tokens.append(int(token))
+                token_times.append(time.monotonic() - start)
                 lp = getattr(token, "lp", None)
                 if lp is None or len(lp[1]) != 5 or not all(math.isfinite(v) for v in [lp[0], *(v for _, v in lp[1])]):
                     raise RuntimeError("the engine did not supply finite native top-five log probabilities")
@@ -141,39 +189,69 @@ def run_wave(engine, prompts, max_new=OUTPUT_TOKENS):
             metrics = dict(engine.last)
             if not tokens or not isinstance(metrics.get("reused"), int):
                 raise RuntimeError("the request produced no tokens or no reused-prefix metric")
+            if metrics.get("finish") not in ("length", "stop") or (metrics["finish"] == "length" and len(tokens) != max_new):
+                raise RuntimeError("the request did not reach its token budget or an ordinary stop")
             answers.put((index, {"tokens": tokens, "logprobs": probabilities, "metrics": metrics,
                                   "prompt_tokens": len(ids), "wall_s": time.monotonic() - start,
-                                  "first_token_s": first - start}, None))
+                                  "first_token_s": first - start, "token_times_s": token_times}, None))
         except BaseException as error:
             answers.put((index, None, error))
 
-    for i, ids in enumerate(prompts):
-        thread = threading.Thread(target=request, args=(i, ids), daemon=True)
-        threads.append(thread)
-        thread.start()
-    rows, failures = [None] * len(prompts), []
+    rows, failures, interrupted = [None] * len(prompts), [], None
+    closed = False
+
+    def abort():
+        nonlocal closed
+        ready.abort()
+        for cancel in cancels:
+            cancel.set()
+        if not closed:
+            closed = True
+            try:
+                engine.close()
+            except BaseException as error:
+                failures.append(f"engine cleanup: {type(error).__name__}: {error}")
+
     try:
+        for i, ids in enumerate(prompts):
+            thread = threading.Thread(target=request, args=(i, ids), daemon=True)
+            threads.append(thread)
+            thread.start()
         deadline = time.monotonic() + 7200
         for _ in prompts:
             index, row, error = answers.get(timeout=max(0.0, deadline - time.monotonic()))
             rows[index] = row
             if error is not None:
                 failures.append(f"request {index}: {error}")
-                for cancel in cancels:
-                    cancel.set()
+                break
     except queue.Empty:
         failures.append("the request wave exceeded its two-hour deadline")
+    except BaseException as error:
+        failures.append("the request wave was interrupted")
+        interrupted = error
     finally:
         if failures:
-            for cancel in cancels:
-                cancel.set()
-            engine.close()
+            abort()
+        deadline = time.monotonic() + 10
         for thread in threads:
-            thread.join(timeout=10)
+            if thread.ident is not None:
+                thread.join(timeout=max(0.0, deadline - time.monotonic()))
         if any(thread.is_alive() for thread in threads):
             failures.append("a request thread did not stop after its engine ended")
+            abort()
+        while True:
+            try:
+                index, row, error = answers.get_nowait()
+                rows[index] = row
+                if error is not None:
+                    failures.append(f"request {index}: {error}")
+            except queue.Empty:
+                break
+    if interrupted is not None:
+        interrupted.rows = rows
+        raise interrupted
     if failures:
-        raise RuntimeError("; ".join(failures))
+        raise WaveFailure(failures, rows)
     return rows
 
 
