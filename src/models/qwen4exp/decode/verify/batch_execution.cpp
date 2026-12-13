@@ -1,4 +1,5 @@
 #include "common.hpp"
+#include "cooperative.hpp"
 #include "basalt/core/diag.hpp"
 #include "batch_graph_plan.hpp"
 #include "expert_plan.hpp"
