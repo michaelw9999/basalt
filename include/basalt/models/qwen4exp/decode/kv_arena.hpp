@@ -100,7 +100,7 @@ public:
     /// If `ptr` lies within one of this arena's arrays and `other_ptr` lies at the same offset in `other`'s matching
     /// array, returns the shared physical byte prefix `[0, returned)` and sets `ptr_offset`; otherwise 0.
     uint64_t shared_prefix_for_ptr(const KvArena& other, const void* ptr, const void* other_ptr,
-                                   uint64_t& ptr_offset) const;
+                                   uint64_t& ptr_offset, BackingPrefixCache* cache = nullptr) const;
 
 private:
     struct Extent { uint64_t off, bytes; };   // one mapping: what a `map` backed up to a grid line, the unit `unmap` gives back

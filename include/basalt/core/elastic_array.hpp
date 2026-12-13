@@ -2,6 +2,7 @@
 // physical memory as it is used. The address never moves, so kernel arguments and captured graphs stay valid.
 #pragma once
 
+#include "basalt/core/backing_prefix.hpp"
 #include "basalt/core/kv_reservoir.hpp"
 
 #include <cstdint>
@@ -56,12 +57,14 @@ public:
     uint64_t capacity() const { return reserved_; }
     uint64_t granule() const { return gran_; }
     uint64_t read_only_end() const { return read_only_end_; }
+    /// Changes before a shared prefix can change; appending private pages preserves it. Zero disables caching.
+    uint64_t backing_epoch() const { return backing_epoch_.value(); }
     /// Bytes backed by physical pages currently shared with at least one other ElasticArray.
     uint64_t shared_bytes() const;
     /// Physical bytes mapped by this array that are not yet recorded in `seen` (adds their handles to `seen`).
     uint64_t unique_bytes(std::unordered_set<unsigned long long>& seen) const;
     /// Whether `[0, bytes)` shares every physical granule identically with `other` (aligned to `granule()`).
-    uint64_t shared_prefix_with(const ElasticArray& other, uint64_t max_bytes) const;
+    uint64_t shared_prefix_with(const ElasticArray& other, uint64_t max_bytes, BackingPrefixCache* cache = nullptr) const;
     /// The array is one whole allocation (no virtual memory management): backed and zeroed from open, never trimmed.
     bool plain() const { return plain_; }
 
@@ -82,6 +85,7 @@ private:
     bool out_of_memory_ = false;
     bool plain_ = false;   // one cudaMalloc, no virtual memory
     std::vector<Extent> extents_;
+    BackingEpoch backing_epoch_;
     KvReservoir* reservoir_ = nullptr;   // the source of extents_' pages (one granule each); null: its own mappings
 };
 

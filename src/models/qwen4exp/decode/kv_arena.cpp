@@ -320,9 +320,10 @@ uint64_t KvArena::unique_mapped_bytes(std::unordered_set<unsigned long long>& se
 }
 
 uint64_t KvArena::shared_prefix_for_ptr(const KvArena& other, const void* ptr, const void* other_ptr,
-                                        uint64_t& ptr_offset) const {
+                                        uint64_t& ptr_offset, BackingPrefixCache* cache) const {
     ptr_offset = 0;
-    if (flat_ || other.flat_ || ptr == nullptr || other_ptr == nullptr || arrays_.size() != other.arrays_.size())
+    if (flat_ || other.flat_ || ring_ || other.ring_ || page_cells_ != other.page_cells_ || ptr == nullptr ||
+        other_ptr == nullptr || arrays_.size() != other.arrays_.size())
         return 0;
     const auto p = reinterpret_cast<uintptr_t>(ptr);
     const auto op = reinterpret_cast<uintptr_t>(other_ptr);
@@ -331,12 +332,13 @@ uint64_t KvArena::shared_prefix_for_ptr(const KvArena& other, const void* ptr, c
         const Array& oa = other.arrays_[i];
         if (!a.range || !oa.range || !a.range->data() || !oa.range->data()) continue;
         const auto base = reinterpret_cast<uintptr_t>(a.range->data());
-        if (p < base || p >= base + a.reserved) continue;
+        if (p < base || p - base >= a.reserved) continue;
         const uint64_t off = (uint64_t) (p - base);
         const auto obase = reinterpret_cast<uintptr_t>(oa.range->data());
-        if (op < obase || op >= obase + oa.reserved || (uint64_t) (op - obase) != off) return 0;
+        if (op < obase || op - obase >= oa.reserved || (uint64_t) (op - obase) != off ||
+            a.page_bytes != oa.page_bytes || a.tail_bytes != oa.tail_bytes) return 0;
         ptr_offset = off;
-        return a.range->shared_prefix_with(*oa.range, a.range->backed());
+        return a.range->shared_prefix_with(*oa.range, a.range->backed(), cache);
     }
     return 0;
 }

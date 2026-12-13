@@ -81,6 +81,7 @@ void ElasticArray::recompute_read_only_end() {
 }
 
 bool ElasticArray::open(uint64_t bytes, std::string& err, uint32_t step_granules) {
+    backing_epoch_.invalidate();
     if (bytes == 0) bytes = 1;
     int dev = -1;
     if (cudaGetDevice(&dev) != cudaSuccess) {
@@ -203,6 +204,7 @@ bool ElasticArray::ensure_granules(uint64_t n, uint64_t keep_free, std::string& 
 
 void ElasticArray::trim(uint64_t bytes, KvReservoir*) {
     if (unusable_ || plain_ || !base_ || extents_.empty() || extents_.back().off < bytes) return;
+    backing_epoch_.invalidate();
     const OnDevice on_device(device_);
     if (cudaDeviceSynchronize() != cudaSuccess) {   // a reader may still use what would go
         unusable_ = true;
@@ -236,6 +238,8 @@ uint64_t ElasticArray::share_prefix_from(ElasticArray& src, uint64_t prefix_byte
         const Extent& se = src.extents_[i];
         if (!se.page || se.off != (uint64_t) i * gran_ || se.bytes != gran_) return 0;
     }
+    backing_epoch_.invalidate();
+    src.backing_epoch_.invalidate();
     const OnDevice on_device(device_);
     // Map the destination first (retaining replaced extents until everything succeeds) and flip the source to read-only
     // last, so a partial failure rolls the destination back cleanly without leaving the source stuck read-only.
@@ -342,6 +346,7 @@ bool ElasticArray::privatize_from(uint64_t offset, uint64_t keep_free, std::stri
         err = "the array's backing is uncertain";
         return false;
     }
+    backing_epoch_.invalidate();
     const OnDevice on_device(device_);
     if (cudaDeviceSynchronize() != cudaSuccess) {
         unusable_ = true;
@@ -451,16 +456,25 @@ uint64_t ElasticArray::unique_bytes(std::unordered_set<unsigned long long>& seen
     return b;
 }
 
-uint64_t ElasticArray::shared_prefix_with(const ElasticArray& other, uint64_t max_bytes) const {
-    if (plain_ || other.plain_ || gran_ == 0 || gran_ != other.gran_ || device_ != other.device_) return 0;
-    const size_t n = std::min<size_t>((size_t) (max_bytes / gran_), std::min(extents_.size(), other.extents_.size()));
+uint64_t ElasticArray::shared_prefix_with(const ElasticArray& other, uint64_t max_bytes, BackingPrefixCache* cache) const {
+    if (plain_ || other.plain_ || unusable_ || other.unusable_ || !base_ || !other.base_ || gran_ == 0 ||
+        gran_ != other.gran_ || device_ != other.device_) return 0;
+    const uint64_t cap = max_bytes / gran_ * gran_;
+    if (this == &other) return std::min(cap, backed_);
+    uint64_t bytes = 0;
+    const uint64_t left = backing_epoch(), right = other.backing_epoch();
+    if (cache && cache->get(left, right, bytes)) return std::min(cap, bytes);
+    size_t n = std::min(extents_.size(), other.extents_.size());
+    if (!cache) n = std::min(n, (size_t) (cap / gran_));
     size_t i = 0;
     for (; i < n; ++i) {
         const Extent& a = extents_[i];
         const Extent& b = other.extents_[i];
         if (!a.page || a.page != b.page || a.off != (uint64_t) i * gran_ || b.off != a.off) break;
     }
-    return (uint64_t) i * gran_;
+    bytes = (uint64_t) i * gran_;
+    if (cache) cache->put(left, right, bytes);
+    return std::min(cap, bytes);
 }
 
 }  // namespace basalt::core

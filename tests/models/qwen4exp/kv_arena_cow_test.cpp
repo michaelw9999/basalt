@@ -64,6 +64,25 @@ int main() {
     check(shared > 0 && err.empty(), "share_prefix_from shares complete prefix granules");
     check(dst.map(16000, err), "map tail on dst");
     check(src.has_read_only() && dst.has_read_only(), "both arenas hold shared read-only prefix");
+    basalt::core::BackingPrefixCache prefix_cache;
+    for (size_t i = 0; i < page_bytes.size(); ++i) {
+        uint64_t offset = 0;
+        const uint64_t expected = prefix_pages * page_bytes[i] / gran * gran;
+        check(src.shared_prefix_for_ptr(dst, src.array(i) + 64, dst.array(i) + 64, offset, &prefix_cache) == expected &&
+                  offset == 64,
+              "per-buffer certificates identify the physical prefix and preserve each tenant's offset");
+        check(src.shared_prefix_for_ptr(dst, src.array(i) + 64, dst.array(i) + 65, offset, &prefix_cache) == 0,
+              "different virtual offsets cannot claim the same logical cells");
+    }
+    {
+        KvArena different;
+        auto other_pages = page_bytes;
+        ++other_pages[0];
+        check(different.open(other_pages, kPages, kPageCells, err, tail_bytes), "open an incompatible page layout");
+        uint64_t offset = 0;
+        check(src.shared_prefix_for_ptr(different, src.array(0), different.array(0), offset, &prefix_cache) == 0,
+              "different page strides have no shared-prefix certificate");
+    }
 
     // Test rewinding dst to non-page-aligned positions pos % 4 in {1, 2, 3} inside the shared prefix!
     // Each rewind MUST preserve every byte of the boundary page (including cells [page_start, pos)) while leaving src untouched.
@@ -75,6 +94,10 @@ int main() {
         check(dst.privatize_bytes(pos) > 0, "privatize_bytes reports non-zero COW allocation");
         check(dst.privatize_from(pos, err), "privatize_from non-4-aligned position succeeds");
         check(!dst.needs_privatize(pos), "needs_privatize is false after privatization");
+        uint64_t offset = 0;
+        check(src.shared_prefix_for_ptr(dst, src.array(0), dst.array(0), offset, &prefix_cache) ==
+                  page_off / gran * gran,
+              "cached physical identity ends before the privatized boundary granule");
         check(dst.privatize_bytes(pos) == 0, "privatize_bytes is 0 after privatization");
 
         // Verify ALL bytes of the boundary page [page_off, page_off + page_bytes[0]) are bit-identical (no zeroing!).
@@ -93,6 +116,20 @@ int main() {
         // Verify earlier granules strictly below the privatized boundary remain shared.
         const uint64_t gran_below = (page_off / gran) * gran;
         check(gran_below == 0 || dst.has_read_only(), "granules strictly below rewind point remain shared");
+    }
+
+    check(dst.unmap(0, err), "release the destination's physical mappings");
+    {
+        uint64_t offset = 0;
+        check(src.shared_prefix_for_ptr(dst, src.array(0), dst.array(0), offset, &prefix_cache) == 0,
+              "unmapping invalidates the last cached sharing geometry");
+        check(dst.map(16000, err), "back private replacement mappings");
+        check(src.shared_prefix_for_ptr(dst, src.array(0), dst.array(0), offset, &prefix_cache) == 0,
+              "recycled physical handles cannot revive an old certificate");
+        check(dst.share_prefix_from(src, 16000, err) > 0 && err.empty(), "share the replacement mappings again");
+        check(src.shared_prefix_for_ptr(dst, src.array(0), dst.array(0), offset, &prefix_cache) ==
+                  prefix_bytes0 / gran * gran,
+              "resharing replaces a cached miss with the current physical prefix");
     }
 
     check(cudaGetLastError() == cudaSuccess, "no sticky CUDA error");

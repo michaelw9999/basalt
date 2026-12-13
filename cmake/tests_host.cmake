@@ -13,6 +13,12 @@ add_executable(gpu_mem_info_test tests/core/gpu_mem_info_test.cpp)
 target_link_libraries(gpu_mem_info_test PRIVATE core ${_gpu_runtime_target})
 basalt_cpu_test(NAME gpu_mem_info_test COMMAND gpu_mem_info_test)
 
+add_executable(backing_prefix_test tests/core/backing_prefix_test.cpp)
+target_include_directories(backing_prefix_test PRIVATE include)
+target_link_libraries(backing_prefix_test PRIVATE warnings Threads::Threads)
+basalt_cpu_test(NAME backing_prefix_test COMMAND backing_prefix_test)
+set_tests_properties(backing_prefix_test PROPERTIES TIMEOUT 60)
+
 # A path carried as UTF-8 reaching the OS intact: the seam in both directions, and a path past 260 chars
 # (longPathAware). The program also runs itself as a child with a non-ASCII name as one argument, which is how a
 # pack path typed by a user arrives; on Windows argv is decoded with the process code page, so that case only

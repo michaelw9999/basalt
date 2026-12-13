@@ -9,6 +9,7 @@
 #include <cstdint>
 #include <cstdlib>
 #include <cstdio>
+#include <limits>
 #include <string>
 #include <unordered_set>
 #include <vector>
@@ -121,6 +122,7 @@ int main() {
 
         // Share 3 complete granules strictly inside prefix (3*gran + 12345 rounds down to 3*gran)
         const int64_t f_before = free_mib();
+        const uint64_t src_epoch = src.backing_epoch(), dst_epoch = dst.backing_epoch();
         const uint64_t shared = dst.share_prefix_from(src, gran * 3 + 12345, err);
         check(shared == gran * 3 && err.empty(), "COW: share_prefix_from shares complete granules inside prefix");
         check(dst.backed() == gran * 3 && dst.read_only_end() == gran * 3 && src.read_only_end() == gran * 3,
@@ -129,6 +131,13 @@ int main() {
         check(std::llabs(free_mib() - f_before) <= 8, "COW: sharing prefix allocates zero new physical VRAM");
         check(src.shared_bytes() == gran * 3 && dst.shared_bytes() == gran * 3, "COW: shared_bytes matches");
         check(src.shared_prefix_with(dst, gran * 4) == gran * 3, "COW: shared_prefix_with matches shared granules");
+        check(src.backing_epoch() != src_epoch && dst.backing_epoch() != dst_epoch,
+              "COW: sharing invalidates both mapping certificates");
+        basalt::core::BackingPrefixCache prefix;
+        check(src.shared_prefix_with(dst, gran, &prefix) == gran,
+              "COW: a cached lookup respects the requested byte cap");
+        check(src.shared_prefix_with(dst, gran * 4, &prefix) == gran * 3,
+              "COW: a first narrow lookup certifies the full physical prefix");
         {
             std::unordered_set<unsigned long long> seen;
             const uint64_t u_src = src.unique_bytes(seen);
@@ -139,8 +148,11 @@ int main() {
               "COW: destination reads bit-identical bytes via shared physical pages");
 
         // Back private tail granule on destination past shared prefix and write to it; source stays untouched
+        const uint64_t appended_epoch = dst.backing_epoch();
         check(dst.ensure(gran * 4, 0, err) && dst.backed() == gran * 4, "COW: grow private tail past shared prefix");
         check(dst.privatize_from(gran * 3, 0, err), "COW: privatize_from at read_only_end is O(1) no-op");
+        check(dst.backing_epoch() == appended_epoch && src.shared_prefix_with(dst, gran * 4, &prefix) == gran * 3,
+              "COW: private growth and forward writes preserve a cached physical prefix");
         std::vector<uint8_t> tail(gran, 0xA5);
         check(cudaMemcpy(dst.data() + gran * 3, tail.data(), gran, cudaMemcpyHostToDevice) == cudaSuccess,
               "COW: write private tail granule on destination");
@@ -149,11 +161,20 @@ int main() {
 
         // Full-granule COW privatization in the middle of granule 1 (offset = gran + 4096)
         const uint64_t cut = gran + 4096;
+        const uint64_t refused_epoch = dst.backing_epoch();
+        check(!dst.privatize_from(cut, std::numeric_limits<uint64_t>::max(), err),
+              "COW: an impossible reserve refuses privatization before allocation");
+        check(dst.backing_epoch() != refused_epoch && dst.usable() &&
+                  src.shared_prefix_with(dst, gran * 4, &prefix) == gran * 3,
+              "COW: a failed mutation invalidates certificates while retaining the original shared pages");
+        err.clear();
         check(dst.privatize_bytes(cut) == gran * 2, "COW: privatize_bytes reports the 2 shared granules to clone");
         check(dst.privatize_from(cut, 0, err), "COW: privatize_from mid-granule succeeds");
         check(dst.privatize_bytes(cut) == 0, "COW: privatize_bytes is 0 after privatizing");
         check(dst.read_only_end() == gran && dst.shared_bytes() == gran,
               "COW: granule 0 remains shared while granules 1..2 become private");
+        check(src.shared_prefix_with(dst, gran * 4, &prefix) == gran,
+              "COW: a cached certificate cannot include privatized boundary granules");
         check(read(dst, gran, gran * 3) == std::vector<uint8_t>(init.begin() + (ptrdiff_t) gran, init.begin() + (ptrdiff_t) (gran * 3)),
               "COW: entire boundary and subsequent granules stay bit-identical before mutation");
         std::vector<uint8_t> mutate(gran, 0x3C);
@@ -165,6 +186,8 @@ int main() {
 
         // Sole-owner zero-copy RW flip after source trims granule 0
         src.trim(0);
+        check(src.shared_prefix_with(dst, gran * 4, &prefix) == 0,
+              "COW: a trimmed source cannot supply a cached prefix");
         check(src.backed() == 0 && dst.shared_bytes() == 0 && dst.read_only_end() == gran && dst.privatize_bytes(0) == 0,
               "COW: trimming source drops shared count to 1 while destination keeps granule 0 (0 COW bytes needed)");
         const int64_t f_flip = free_mib();
@@ -188,11 +211,15 @@ int main() {
               "COW reservoir: write r1");
         check(r2.share_prefix_from(r1, gran * 3, err) == gran * 3 && res.free_pages() == 2 && res.owned_pages() == 6,
               "COW reservoir: sharing 3 pages consumes zero reservoir pages");
+        check(r1.shared_prefix_with(r2, gran * 4, &prefix) == gran * 3,
+              "COW reservoir: certificates identify shared reservoir pages");
         r1.trim(0, &res);
         check(res.free_pages() == 3, "COW reservoir: trimming r1 returns only its 1 private page while 3 stay shared");
         check(read(r2, 0, gran * 3) == std::vector<uint8_t>(init.begin(), init.begin() + (ptrdiff_t) (gran * 3)),
               "COW reservoir: r2 still reads bit-identical bytes after r1 trims");
         r2.trim(0, &res);
+        check(r1.shared_prefix_with(r2, gran * 4, &prefix) == 0,
+              "COW reservoir: released pages invalidate the cached physical prefix");
         check(res.free_pages() == 6 && res.owned_pages() == 6,
               "COW reservoir: trimming last sharer returns all 3 shared pages to the floor");
     }
