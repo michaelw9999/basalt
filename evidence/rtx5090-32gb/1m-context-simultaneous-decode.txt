@@ -1,0 +1,47 @@
+
+=== APPLES-TO-APPLES SIMULTANEOUS DECODE: 4x250,000 (ctx=1M, kv=int8, max_new=256) ===
+  [main (538a06986)]
+    reused=[0, 249968, 249968, 249968]  unique=4/4  T=0=REF
+    steady_concurrent_decode=675.5 tok/s (748 tok in 1.11s ALL-SLOT OVERLAP)
+    VRAM ready=21547 -> peak=31603 -> end=31603 MiB  |  experts: 10240->9147 (-1093)  hits=['99.0%', '99.0%', '98.8%', '98.6%']
+  [#1153 alone]
+    reused=[249968, 249968, 249968, 0]  unique=4/4  T=0=DIFFERS
+    steady_concurrent_decode=647.7 tok/s (743 tok in 1.15s ALL-SLOT OVERLAP)
+    VRAM ready=21547 -> peak=31595 -> end=31599 MiB  |  experts: 10240->9155 (-1085)  hits=['98.9%', '98.9%', '98.7%', '98.6%']
+  [#1153 + #2511 (COW)]
+    reused=[249968, 249968, 249968, 0]  unique=4/4  T=0=DIFFERS
+    steady_concurrent_decode=875.8 tok/s (819 tok in 0.94s ALL-SLOT OVERLAP)
+    VRAM ready=21547 -> peak=27093 -> end=24867 MiB  |  experts: 10240->10240 (+0)  hits=[]
+
+=== APPLES-TO-APPLES SIMULTANEOUS DECODE: 6x250,000 (ctx=1M, kv=nvfp4, max_new=256) ===
+  [main (538a06986)]
+    reused=[0, 249968, 249968, 249968, 249968, 249968]  unique=5/6  T=0=REF
+    steady_concurrent_decode=832.4 tok/s (152 tok in 0.18s ALL-SLOT OVERLAP)
+    VRAM ready=21641 -> peak=31601 -> end=31543 MiB  |  experts: 10240->9723 (-517)  hits=['99.9%', '99.9%', '99.5%', '99.5%']
+  [#1153 alone]
+    reused=[0, 249968, 249968, 249968, 249968, 249968]  unique=6/6  T=0=DIFFERS
+    steady_concurrent_decode=643.4 tok/s (894 tok in 1.39s ALL-SLOT OVERLAP)
+    VRAM ready=21641 -> peak=31581 -> end=31571 MiB  |  experts: 10240->9685 (-555)  hits=['99.7%', '99.6%', '99.4%', '99.4%']
+  [#1153 + #2511 (COW)]
+    reused=[249968, 0, 249968, 249968, 249968, 249968]  unique=6/6  T=0=DIFFERS
+    steady_concurrent_decode=885.5 tok/s (911 tok in 1.03s ALL-SLOT OVERLAP)
+    VRAM ready=21641 -> peak=27171 -> end=24007 MiB  |  experts: 10240->10240 (+0)  hits=[]
+
+=== APPLES-TO-APPLES SIMULTANEOUS DECODE: 4x500,000 (ctx=1M, kv=nvfp4, max_new=256) ===
+  [main (538a06986)]
+    reused=[0, 499968, 499968, 499968]  unique=4/4  T=0=REF
+    steady_concurrent_decode=352.8 tok/s (459 tok in 1.30s ALL-SLOT OVERLAP)
+    VRAM ready=21529 -> peak=31507 -> end=28481 MiB  |  experts: 10240->6034 (-4206)  hits=['78.7%', '76.8%', '76.3%', '76.3%']
+  [#1153 alone]
+    reused=[0, 499968, 499968, 499968]  unique=4/4  T=0=DIFFERS
+    steady_concurrent_decode=634.3 tok/s (79 tok in 0.12s ALL-SLOT OVERLAP)
+    VRAM ready=21529 -> peak=31597 -> end=31545 MiB  |  experts: 10240->7880 (-2360)  hits=['95.7%', '94.5%', '93.3%', '93.2%']
+  [#1153 + #2511 (COW)]
+    reused=[0, 499968, 499968, 499968]  unique=4/4  T=0=DIFFERS
+    steady_concurrent_decode=1194.8 tok/s (79 tok in 0.07s ALL-SLOT OVERLAP)
+    VRAM ready=21529 -> peak=28299 -> end=25379 MiB  |  experts: 10240->10240 (+0)  hits=[]
+
+=== FULL-OVERLAP RECHECK: 4x500,000 (ctx=1M, kv=nvfp4, max_new=256, ignore_eos=True) ===
+  [main (538a06986)] steady=779.6 tok/s (941 tok in 1.21s) toks=[256, 256, 256, 256] unique=2/4 VRAM=21529->30509->28071 experts=10240->5855 (-4385) hits=['72.0%', '72.0%', '72.0%', '71.8%']
+  [#1153 alone] steady=1070.1 tok/s (921 tok in 0.86s) toks=[256, 256, 256, 256] unique=2/4 VRAM=21529->31571->31557 experts=10240->7896 (-2344) hits=['91.0%', '91.0%', '91.0%', '90.9%']
+  [#1153 + #2511 (COW)] steady=1628.6 tok/s (851 tok in 0.52s) toks=[256, 256, 256, 256] unique=2/4 VRAM=21529->28299->25407 experts=10240->10240 (+0) hits=[]

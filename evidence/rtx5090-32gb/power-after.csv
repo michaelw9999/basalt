@@ -1,0 +1,2 @@
+index, name, uuid, driver_version, memory.total [MiB], power.limit [W]
+0, NVIDIA GeForce RTX 5090, GPU-b3f1d242-0585-e7e6-539a-87db3ccc0612, 620.85.02, 32607 MiB, 800.00 W

@@ -1,0 +1,12 @@
+=== RECHECK 4x250K+16 kv=nvfp4 [#1153 + #2511 (COW)] ===
+  errs=[]  full_reads=1/4  reused=[0, 250000, 250000, 250000]  unique=4/4
+  burst_wall=8.00s  TTFT min/mean/max=5.96/6.24/6.34s
+  steady_concurrent_decode=768.6 tok/s (622 tok in 0.81s)  |  wall_dec_agg=572.7 tok/s
+  VRAM ready=21529 -> peak=26481 -> end=23679 MiB
+  expert_cache: init=10240 -> final=10240 (delta=+0)  hits=[]
+=== RECHECK 4x250K+16 kv=int8 [#1153 + #2511 (COW)] ===
+  errs=[]  full_reads=1/4  reused=[250000, 0, 250000, 250000]  unique=4/4
+  burst_wall=8.04s  TTFT min/mean/max=6.51/6.69/6.76s
+  steady_concurrent_decode=1159.3 tok/s (446 tok in 0.38s)  |  wall_dec_agg=798.9 tok/s
+  VRAM ready=21547 -> peak=27095 -> end=24901 MiB
+  expert_cache: init=10240 -> final=10240 (delta=+0)  hits=[]

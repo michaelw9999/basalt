@@ -1,0 +1,84 @@
+
+=== RTX 5090 32 GB STOCK 1M CTX: 4-Slot x 250,000+16-Token Divergent Burst (ctx=1,048,576, kv=nvfp4, max_new=256) ===
+    profiles: [T=0.0/s=1001, T=0.4/s=2002, T=0.7/s=3003, T=0.95/s=4004]
+  [main (538a06986)]
+    errs=[]  full_reads=4/4  reused=[0, 0, 0, 0]  unique_outputs=4/4  T=0_anchor=REF
+    burst_wall=25.56s  TTFT min/mean/max=5.93/15.48/25.20s
+    steady_concurrent_decode=0.0 tok/s (0 tok in 0.00s all-slot overlap)  |  wall_dec_agg=456.6 tok/s
+    VRAM ready=21529 -> peak=31543 -> end=28291 MiB
+    expert_cache: init=10240 -> final=9954 slots (delta=-286)  hits=['100.0%', '99.2%']
+  [#1153 alone]
+    errs=[]  full_reads=1/4  reused=[0, 250000, 250000, 250000]  unique_outputs=4/4  T=0_anchor=DIFFERS
+    burst_wall=7.29s  TTFT min/mean/max=5.96/6.06/6.11s
+    steady_concurrent_decode=970.1 tok/s (623 tok in 0.64s all-slot overlap)  |  wall_dec_agg=845.5 tok/s
+    VRAM ready=21529 -> peak=28687 -> end=28707 MiB
+    expert_cache: init=10240 -> final=10240 slots (delta=+0)  hits=[]
+  [#1153 + #2511 (COW)]
+    errs=[]  full_reads=1/4  reused=[250000, 250000, 250000, 0]  unique_outputs=4/4  T=0_anchor=DIFFERS
+    burst_wall=15.54s  TTFT min/mean/max=12.75/12.96/13.04s
+    steady_concurrent_decode=444.2 tok/s (620 tok in 1.40s all-slot overlap)  |  wall_dec_agg=366.6 tok/s
+    VRAM ready=22572 -> peak=30668 -> end=24732 MiB
+    expert_cache: init=10240 -> final=10240 slots (delta=+0)  hits=[]
+
+=== RTX 5090 32 GB STOCK 1M CTX: 6-Slot x 250,000+16-Token Divergent Burst (ctx=1,048,576, kv=nvfp4, max_new=256) ===
+    profiles: [T=0.0/s=1001, T=0.4/s=2002, T=0.7/s=3003, T=0.95/s=4004, T=1.1/s=5005, T=1.25/s=6006]
+  [main (538a06986)]
+    errs=[]  full_reads=6/6  reused=[0, 0, 0, 0, 0, 0]  unique_outputs=6/6  T=0_anchor=REF
+    burst_wall=41.30s  TTFT min/mean/max=5.95/23.22/41.00s
+    steady_concurrent_decode=0.0 tok/s (0 tok in 0.00s all-slot overlap)  |  wall_dec_agg=449.0 tok/s
+    VRAM ready=21641 -> peak=31547 -> end=28951 MiB
+    expert_cache: init=10240 -> final=10240 slots (delta=+0)  hits=['99.8%', '99.1%', '99.9%']
+  [#1153 alone]
+    errs=[]  full_reads=1/6  reused=[250000, 250000, 2048, 0, 250000, 250000]  unique_outputs=6/6  T=0_anchor=DIFFERS
+    burst_wall=15.33s  TTFT min/mean/max=5.95/12.23/13.50s
+    steady_concurrent_decode=0.0 tok/s (0 tok in 0.00s all-slot overlap)  |  wall_dec_agg=751.9 tok/s
+    VRAM ready=21641 -> peak=30603 -> end=30603 MiB
+    expert_cache: init=10240 -> final=10240 slots (delta=+0)  hits=[]
+  [#1153 + #2511 (COW)]
+    errs=[]  full_reads=1/6  reused=[0, 250000, 250000, 250000, 250000, 250000]  unique_outputs=6/6  T=0_anchor=DIFFERS
+    burst_wall=8.41s  TTFT min/mean/max=6.00/6.26/6.32s
+    steady_concurrent_decode=1004.3 tok/s (762 tok in 0.76s all-slot overlap)  |  wall_dec_agg=736.1 tok/s
+    VRAM ready=21641 -> peak=26595 -> end=24011 MiB
+    expert_cache: init=10240 -> final=10240 slots (delta=+0)  hits=[]
+
+=== RTX 5090 32 GB STOCK 1M CTX: 4-Slot x 500,000+16-Token Divergent Burst (ctx=1,048,576, kv=nvfp4, max_new=256) ===
+    profiles: [T=0.0/s=1001, T=0.4/s=2002, T=0.7/s=3003, T=0.95/s=4004]
+  [main (538a06986)]
+    errs=[]  full_reads=4/4  reused=[0, 0, 0, 0]  unique_outputs=4/4  T=0_anchor=REF
+    burst_wall=60.15s  TTFT min/mean/max=13.62/36.35/59.74s
+    steady_concurrent_decode=0.0 tok/s (0 tok in 0.00s all-slot overlap)  |  wall_dec_agg=246.3 tok/s
+    VRAM ready=21529 -> peak=31593 -> end=28617 MiB
+    expert_cache: init=10240 -> final=10240 slots (delta=+0)  hits=['100.0%', '94.6%', '88.5%']
+  [#1153 alone]
+    errs=[]  full_reads=1/4  reused=[0, 500000, 500000, 500000]  unique_outputs=4/4  T=0_anchor=DIFFERS
+    burst_wall=15.99s  TTFT min/mean/max=13.57/13.79/13.87s
+    steady_concurrent_decode=491.4 tok/s (881 tok in 1.79s all-slot overlap)  |  wall_dec_agg=443.5 tok/s
+    VRAM ready=21529 -> peak=31599 -> end=31547 MiB
+    expert_cache: init=10240 -> final=7850 slots (delta=-2390)  hits=['95.5%', '95.6%', '95.5%', '95.7%']
+  [#1153 + #2511 (COW)]
+    errs=[]  full_reads=1/4  reused=[500000, 500000, 500000, 0]  unique_outputs=4/4  T=0_anchor=DIFFERS
+    burst_wall=15.18s  TTFT min/mean/max=13.58/13.82/13.90s
+    steady_concurrent_decode=715.8 tok/s (135 tok in 0.19s all-slot overlap)  |  wall_dec_agg=508.5 tok/s
+    VRAM ready=21529 -> peak=28299 -> end=25357 MiB
+    expert_cache: init=10240 -> final=10240 slots (delta=+0)  hits=[]
+
+=== RTX 5090 32 GB STOCK 1M CTX: 4-Slot x 250,000+16-Token Divergent Burst (ctx=1,048,576, kv=int8, max_new=256) ===
+    profiles: [T=0.0/s=1001, T=0.4/s=2002, T=0.7/s=3003, T=0.95/s=4004]
+  [main (538a06986)]
+    errs=[]  full_reads=4/4  reused=[0, 0, 0, 0]  unique_outputs=4/4  T=0_anchor=REF
+    burst_wall=28.90s  TTFT min/mean/max=6.43/17.34/28.25s
+    steady_concurrent_decode=0.0 tok/s (0 tok in 0.00s all-slot overlap)  |  wall_dec_agg=403.7 tok/s
+    VRAM ready=21547 -> peak=31545 -> end=28825 MiB
+    expert_cache: init=10240 -> final=7502 slots (delta=-2738)  hits=['98.5%', '92.9%', '90.3%']
+  [#1153 alone]
+    errs=[]  full_reads=1/4  reused=[250000, 0, 250000, 250000]  unique_outputs=4/4  T=0_anchor=DIFFERS
+    burst_wall=8.24s  TTFT min/mean/max=6.50/6.68/6.74s
+    steady_concurrent_decode=724.0 tok/s (897 tok in 1.24s all-slot overlap)  |  wall_dec_agg=684.7 tok/s
+    VRAM ready=21547 -> peak=31595 -> end=31551 MiB
+    expert_cache: init=10240 -> final=9105 slots (delta=-1135)  hits=['99.4%', '99.3%', '99.4%', '99.4%']
+  [#1153 + #2511 (COW)]
+    errs=[]  full_reads=1/4  reused=[0, 250000, 250000, 250000]  unique_outputs=4/4  T=0_anchor=DIFFERS
+    burst_wall=13.95s  TTFT min/mean/max=12.42/12.60/12.67s
+    steady_concurrent_decode=1081.4 tok/s (483 tok in 0.45s all-slot overlap)  |  wall_dec_agg=788.7 tok/s
+    VRAM ready=23622 -> peak=31282 -> end=24903 MiB
+    expert_cache: init=10240 -> final=10240 slots (delta=+0)  hits=[]

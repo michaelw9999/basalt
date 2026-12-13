@@ -1,0 +1,2 @@
+index, name, uuid, driver_version, memory.total [MiB], power.limit [W]
+0, NVIDIA GeForce RTX 5090 Laptop GPU, GPU-4c6ef366-c192-6d42-6000-d2f4bf78ae63, 610.57.04, 24463 MiB, [N/A]
