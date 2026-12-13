@@ -14,6 +14,7 @@
 #include "basalt/models/qwen4exp/kernels/qsa_select.hpp"
 #include "basalt/models/qwen4exp/kernels/rope_scaling.hpp"
 #include "nvfp4_oracle.hpp"
+#include "parity_fingerprint.hpp"
 
 #include <cuda_fp16.h>
 #include <cuda_runtime.h>
@@ -45,6 +46,10 @@ template <typename T> std::vector<T> down(const T* d, size_t n) {
     std::vector<T> h(n);
     ck(cudaMemcpy(h.data(), d, n * sizeof(T), cudaMemcpyDeviceToHost), "down");
     return h;
+}
+template <typename T> void fingerprint_device(parity::Fingerprint& hash, const T* d, size_t n) {
+    const auto h = down(d, n);
+    hash.add(h.data(), n * sizeof(T));
 }
 template <typename T> void cpy(T* dst, const T* src, size_t n) { ck(cudaMemcpy(dst, src, n * sizeof(T), cudaMemcpyDeviceToDevice), "cpy"); }
 template <typename T> size_t bad(const T* a, const T* b, size_t n) {
@@ -370,9 +375,11 @@ int main(int argc, char** argv) {
     };
 
     // ---- parity: windows of random segments
+    int case_id = 0;
     auto parity = [&](const char* label, int nseg, const std::vector<int>& start, int windows, int mode,
                       int max_rows, int pad_to = 0) {
         size_t tot = 0;
+        parity::Fingerprint window_inputs, outputs[2][5];
         std::vector<int> pos0(NSLOT, 0);
         for (int i = 0; i < NSLOT; ++i) pos0[i] = start[i % start.size()];
         int rows_total = 0;
@@ -394,6 +401,15 @@ int main(int argc, char** argv) {
             w.Rb = pad_to > R ? pad_to : R;
             rows_total += R;
             stage(w, pos0, true);
+            const auto host_steps = down(steps, (size_t) R * k::kStepCount);
+            window_inputs.add(host_steps.data(), host_steps.size() * sizeof(int32_t));
+            window_inputs.add(w.slot, (size_t) nseg * sizeof(int));
+            window_inputs.add(w.len, (size_t) nseg * sizeof(int));
+            fingerprint_device(window_inputs, qfull, (size_t) R * NH * 2 * HD);
+            fingerprint_device(window_inputs, qidx0, (size_t) R * IQ * ID);
+            fingerprint_device(window_inputs, kcur0, (size_t) R * NKV * HD);
+            fingerprint_device(window_inputs, vcur, (size_t) R * NKV * HD);
+            fingerprint_device(window_inputs, raw, (size_t) R * ID);
             for (int l = 0; l < NL; ++l) {
                 for (Out& o : O) { cpy(o.kcur, kcur0, (size_t) w.Rb * NKV * HD); cpy(o.qidx, qidx0, (size_t) w.Rb * IQ * ID); }
                 // the indexer appends of a layer-0 window are the commit's to redo: the snapshot keeps the pre-window tail
@@ -411,6 +427,20 @@ int main(int argc, char** argv) {
                 // every mode gates in the merge (the rotated pools un-turn first), so gated and the q8_1 rows are written
                 cmp("gated", bad(O[0].gated, O[1].gated, (size_t) R * NH * HD), d);
                 cmp("q8_1 rows", bad(O[0].xq, O[1].xq, (size_t) R * q8row), d);
+                for (int path = 0; path < 2; ++path) {
+                    const auto scores = down(O[path].scores, (size_t) R * MAXB);
+                    const auto ids = down(O[path].ids, (size_t) R * cap);
+                    // Scores include the defined spare block; selections stop at each live width.
+                    for (int r = 0; r < R; ++r) {
+                        const size_t nb = (size_t) host_steps[r * k::kStepCount + k::kStepNBid] + 1;
+                        const size_t width = (size_t) host_steps[r * k::kStepCount + k::kStepWidth];
+                        outputs[path][0].add(scores.data() + (size_t) r * MAXB, nb * sizeof(float));
+                        outputs[path][1].add(ids.data() + (size_t) r * cap, width * sizeof(int32_t));
+                    }
+                    fingerprint_device(outputs[path][2], O[path].attn, (size_t) R * NH * HD);
+                    fingerprint_device(outputs[path][3], O[path].gated, (size_t) R * NH * HD);
+                    fingerprint_device(outputs[path][4], O[path].xq, (size_t) R * q8row);
+                }
                 if (d) std::printf("  window %d layer %d (S %d, R %d)\n", wi, l, w.S, R);
                 tot += d;
             }
@@ -427,6 +457,15 @@ int main(int argc, char** argv) {
             }
         }
         cmp_state(tot, true, mode);
+        const char* fields[] = {"scores", "ids", "attention", "gated", "q8"};
+        for (int path = 0; path < 2; ++path) {
+            std::printf("QSA_FINGERPRINT v=1 test=seg mode=%d case=%d path=%s windows=%d rows=%d layers=%d heads=%d dim=%d",
+                        mode, case_id, path ? "segment" : "solo", windows, rows_total, NL, NH, HD);
+            window_inputs.print("window_inputs");
+            for (int field = 0; field < 5; ++field) outputs[path][field].print(fields[field]);
+            std::printf("\n");
+        }
+        ++case_id;
         if (tot) ++g_fail;
         std::printf("%-30s S %d %s, %d windows, %d rows: %s\n", label, nseg,
                     mode == 1 ? "int8" : (mode == 6 ? "nvfp4" : "fp16"), windows, rows_total,

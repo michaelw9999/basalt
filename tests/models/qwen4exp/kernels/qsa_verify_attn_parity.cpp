@@ -12,6 +12,7 @@
 #include "basalt/models/qwen4exp/kernels/qsa_seg.hpp"
 #include "basalt/models/qwen4exp/shape.hpp"
 #include "nvfp4_oracle.hpp"
+#include "parity_fingerprint.hpp"
 
 #include <cuda_fp16.h>
 #include <cuda_runtime.h>
@@ -137,6 +138,7 @@ int main(int argc, char** argv) {
         {"segments, sparse", {2, 4, 1, 3, 4, 2}, 5000, true},
         {"32 slots x 2", std::vector<int>(32, 2), 1900, true},
     };
+    int case_id = 0;
     for (const Win& w : wins) {
         const int nseg = (int) w.len.size();
         std::vector<k::QsaSeg> rows(MAXR), segs(MAXR, k::QsaSeg{-1, 0, 0, 0});
@@ -173,10 +175,17 @@ int main(int argc, char** argv) {
         up(d_segs, segs);
         up(steps, st);
         up(ids, hid);
+        parity::Fingerprint query_inputs;
+        query_inputs.add(st.data(), (size_t) R * k::kStepCount * sizeof(int32_t));
+        query_inputs.add(slot_of_row.data(), slot_of_row.size() * sizeof(int));
+        for (int r = 0; r < R; ++r)
+            query_inputs.add(hid.data() + (size_t) r * cap, (size_t) st[r * k::kStepCount + k::kStepWidth] * sizeof(int32_t));
         {
             std::vector<float> h((size_t) R * NH * HD), g((size_t) R * NH * 2 * HD);
             for (auto& v : h) v = nd(rng) * 1.5f;
             for (auto& v : g) v = nd(rng);
+            query_inputs.add(h.data(), h.size() * sizeof(float));
+            query_inputs.add(g.data(), g.size() * sizeof(float));
             up(q, h);
             up(qfull, g);
         }
@@ -206,6 +215,18 @@ int main(int argc, char** argv) {
         const auto a0 = down(attn[0], n), a1 = down(attn[1], n), a2 = down(attn[2], n);
         const auto g0 = down(gat[0], n), g1 = down(gat[1], n), g2 = down(gat[2], n);
         const auto x0 = down(xq[0], (size_t) R * Q8ROW), x1 = down(xq[1], (size_t) R * Q8ROW);
+        for (int path = 0; path < 2; ++path) {
+            parity::Fingerprint a, g, x;
+            a.add(path ? a1.data() : a0.data(), n * sizeof(float));
+            g.add(path ? g1.data() : g0.data(), n * sizeof(float));
+            x.add(path ? x1.data() : x0.data(), (size_t) R * Q8ROW);
+            std::printf("QSA_FINGERPRINT v=1 test=verify mode=%d case=%d path=%s rows=%d heads=%d dim=%d",
+                        mode, case_id, path ? "window" : "solo", R, NH, HD);
+            query_inputs.print("query_inputs");
+            a.print("attention"); g.print("gated"); x.print("q8");
+            std::printf("\n");
+        }
+        ++case_id;
         size_t bad = std::memcmp(x0.data(), x1.data(), x0.size()) != 0;
         double e2 = 0, r2 = 0, emax = 0;
         bool finite = true;

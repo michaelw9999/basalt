@@ -29,6 +29,7 @@
 #include "basalt/models/qwen4exp/kernels/kv_q4.hpp"
 #include "basalt/models/qwen4exp/prefill/kernels.hpp"
 #include "nvfp4_oracle.hpp"
+#include "parity_fingerprint.hpp"
 
 #include <cuda_fp16.h>
 #include <cuda_runtime.h>
@@ -56,17 +57,6 @@ template <typename T> T* up(const std::vector<T>& h) {
 }
 float h2f(uint16_t b) { __half h; *reinterpret_cast<uint16_t*>(&h) = b; return __half2float(h); }
 uint16_t f2h(float f) { __half h = __float2half(f); return *reinterpret_cast<uint16_t*>(&h); }
-
-// 64-bit FNV-1a over the buffer's bytes: the output must survive kernel changes bit-identically
-uint64_t fnv1a(const void* p, size_t bytes) {
-    const unsigned char* b = (const unsigned char*) p;
-    uint64_t h = 0xcbf29ce484222325ull;
-    for (size_t i = 0; i < bytes; ++i) {
-        h ^= b[i];
-        h *= 0x100000001b3ull;
-    }
-    return h;
-}
 
 int run(int fmt, int64_t ctx, int64_t nq, int reps) {
     // fmt 1 int8, 0 fp16, 3 NVFP4
@@ -398,7 +388,7 @@ int run(int fmt, int64_t ctx, int64_t nq, int reps) {
     const bool ok1 = err_new <= 1.5e-3 * ref_scale;
     const bool ok2 = diff <= 2e-3 * scale && same && gate_same;
     const bool okf = bad_new == 0 && bad_old == 0;   // every output sample must be finite to mean anything
-    const uint64_t hash = fnv1a(nw.data(), nw.size() * sizeof(float));
+    const uint64_t hash = parity::fnv1a(nw.data(), nw.size() * sizeof(float));
     const char* name = fmt == 3 ? "nvfp4" : fmt == 1 ? "int8" : "fp16";
     std::printf("%s %s ctx %lld, %lld queries: vs FP64 old %.3g new %.3g (output scale %.3g); new vs old %.3g (%.2g of "
                 "scale); batch-independent %s; %.3f -> %.3f ms per chunk (%.2fx) hash 0x%016llx%s\n",
