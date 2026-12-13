@@ -1,0 +1,2 @@
+/data/basalt_engine/pr-issue-1153/out_cand_3972ec3ec/quality_base/engine.log:basalt serve: 3113 MiB of VRAM free with everything loaded
+/data/basalt_engine/pr-issue-1153/out_cand_3972ec3ec/quality_cand/engine.log:basalt serve: 3113 MiB of VRAM free with everything loaded

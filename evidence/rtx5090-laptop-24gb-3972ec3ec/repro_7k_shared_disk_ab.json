@@ -1,0 +1,148 @@
+{
+  "matches": 6,
+  "total": 6,
+  "per_prompt_match": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "A": [
+    {
+      "idx": 0,
+      "text": " Koz niekiedy wra\u017ckaiqarabababababababababababababababababababababababababababababababababababab",
+      "finish_reason": "length",
+      "usage": {
+        "prompt_tokens": 6630,
+        "completion_tokens": 48,
+        "total_tokens": 6678
+      },
+      "wall_s": 6.2425
+    },
+    {
+      "idx": 1,
+      "text": " Koz dalam Kucing Kateriningkat Kucing Kucing Kucing Kucing Kucing Kucing Kucing Kucing Kucing Kucing Kucing Kucing Kucing Kucing Kucing Kucing Kucing Kucing Kucing K",
+      "finish_reason": "length",
+      "usage": {
+        "prompt_tokens": 6630,
+        "completion_tokens": 48,
+        "total_tokens": 6678
+      },
+      "wall_s": 0.5883
+    },
+    {
+      "idx": 2,
+      "text": " Krop Kopp Kell Kell Kell Kell Kell Kell Kell Kell Kell Kell Kell Kell Kell Kell Kell Kell Kell Kell Kell Kell Kell Kell",
+      "finish_reason": "length",
+      "usage": {
+        "prompt_tokens": 6630,
+        "completion_tokens": 48,
+        "total_tokens": 6678
+      },
+      "wall_s": 0.5511
+    },
+    {
+      "idx": 3,
+      "text": " Kantoj terkecil Kri Stei KOMPONENTS KOMPONENTS KOMPONENTS KOMPONENTS KOMPONENTS KOMPONENTS KOMPONENTS KOMPONENTS KOMPONENTS KOMP",
+      "finish_reason": "length",
+      "usage": {
+        "prompt_tokens": 6630,
+        "completion_tokens": 48,
+        "total_tokens": 6678
+      },
+      "wall_s": 0.6302
+    },
+    {
+      "idx": 4,
+      "text": " Krop Krok niek niek\u00f3 wra\u017ckoiwkiwkiwkiwkiwkiwkiwkiwkiwkiwkiwkiwkiwkiwkiwkiwkiwki",
+      "finish_reason": "length",
+      "usage": {
+        "prompt_tokens": 6630,
+        "completion_tokens": 48,
+        "total_tokens": 6678
+      },
+      "wall_s": 0.6142
+    },
+    {
+      "idx": 5,
+      "text": " Kindek Kanaa Kanaa Kanaa Kanaa Kanaa Kanaa Kanaa Kanaa Kanaa Kanaa Kanaa Kanaa Kanaa Kanaa Kanaa",
+      "finish_reason": "length",
+      "usage": {
+        "prompt_tokens": 6630,
+        "completion_tokens": 48,
+        "total_tokens": 6678
+      },
+      "wall_s": 0.519
+    }
+  ],
+  "B": [
+    {
+      "idx": 0,
+      "text": " Koz niekiedy wra\u017ckaiqarabababababababababababababababababababababababababababababababababababab",
+      "finish_reason": "length",
+      "usage": {
+        "prompt_tokens": 6630,
+        "completion_tokens": 48,
+        "total_tokens": 6678
+      },
+      "wall_s": 6.118
+    },
+    {
+      "idx": 1,
+      "text": " Koz dalam Kucing Kateriningkat Kucing Kucing Kucing Kucing Kucing Kucing Kucing Kucing Kucing Kucing Kucing Kucing Kucing Kucing Kucing Kucing Kucing Kucing Kucing K",
+      "finish_reason": "length",
+      "usage": {
+        "prompt_tokens": 6630,
+        "completion_tokens": 48,
+        "total_tokens": 6678
+      },
+      "wall_s": 0.5796
+    },
+    {
+      "idx": 2,
+      "text": " Krop Kopp Kell Kell Kell Kell Kell Kell Kell Kell Kell Kell Kell Kell Kell Kell Kell Kell Kell Kell Kell Kell Kell Kell",
+      "finish_reason": "length",
+      "usage": {
+        "prompt_tokens": 6630,
+        "completion_tokens": 48,
+        "total_tokens": 6678
+      },
+      "wall_s": 0.5479
+    },
+    {
+      "idx": 3,
+      "text": " Kantoj terkecil Kri Stei KOMPONENTS KOMPONENTS KOMPONENTS KOMPONENTS KOMPONENTS KOMPONENTS KOMPONENTS KOMPONENTS KOMPONENTS KOMP",
+      "finish_reason": "length",
+      "usage": {
+        "prompt_tokens": 6630,
+        "completion_tokens": 48,
+        "total_tokens": 6678
+      },
+      "wall_s": 0.628
+    },
+    {
+      "idx": 4,
+      "text": " Krop Krok niek niek\u00f3 wra\u017ckoiwkiwkiwkiwkiwkiwkiwkiwkiwkiwkiwkiwkiwkiwkiwkiwkiwki",
+      "finish_reason": "length",
+      "usage": {
+        "prompt_tokens": 6630,
+        "completion_tokens": 48,
+        "total_tokens": 6678
+      },
+      "wall_s": 0.607
+    },
+    {
+      "idx": 5,
+      "text": " Kindek Kanaa Kanaa Kanaa Kanaa Kanaa Kanaa Kanaa Kanaa Kanaa Kanaa Kanaa Kanaa Kanaa Kanaa Kanaa",
+      "finish_reason": "length",
+      "usage": {
+        "prompt_tokens": 6630,
+        "completion_tokens": 48,
+        "total_tokens": 6678
+      },
+      "wall_s": 0.5128
+    }
+  ]
+}

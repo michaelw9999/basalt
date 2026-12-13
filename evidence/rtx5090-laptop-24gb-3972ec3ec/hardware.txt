@@ -1,0 +1,4 @@
+hardware (measured before the engine starts)
+  CPU   Intel Core Ultra 9 275HX, 24 cores
+  RAM   read 80.6 GB/s
+  GPU   RTX 5090 Laptop GPU  PCIe 5.0 x8  host-to-device 28.7 GB/s

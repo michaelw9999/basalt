@@ -1,0 +1,72 @@
+Qualification output: /tmp/basalt-session-prefix-4lkbeja0
+[server] warning: this CPU has no AVX-512: the expert kernels run on AVX-2 (multi-token for the i-quant gate/up rows)
+[server] planning weight allocation
+[server] auto     ram-experts=16.9GB pool-affinity=auto pool=23
+[server] ram      floor 5.3 GiB (0.0 file cache) of 52.1 GiB free, 0.0 GiB experts on SSD, RAM copy target 7.8 GiB
+[server] placed   cuda0 11.3GiB 1.2s
+[server] placed   ram 8.3GiB 2.9s
+[server] loaded   19.6GiB 11.4s  cuda0=11.3GiB ram=8.3GiB
+[server] kv       0.1/6.9GiB cuda0 elastic slots=6 ceiling=589824
+stage-1: cached tokens [0], full reads 1
+stage-2: cached tokens [97170], full reads 0
+stage-3: cached tokens [97170, 97170, 97170], full reads 0
+stage-4: cached tokens [97170, 97170, 97170, 97170, 97170, 97170], full reads 0
+stage-5: cached tokens [97170, 97170, 97170, 97170, 97170, 97170], full reads 0
+stage-6: cached tokens [97170], full reads 0
+[server] warning: this CPU has no AVX-512: the expert kernels run on AVX-2 (multi-token for the i-quant gate/up rows)
+[server] planning weight allocation
+[server] auto     ram-experts=16.9GB pool-affinity=auto pool=23
+[server] ram      floor 5.3 GiB (0.0 file cache) of 52.2 GiB free, 0.0 GiB experts on SSD, RAM copy target 7.8 GiB
+[server] placed   cuda0 11.3GiB 1.2s
+[server] placed   ram 8.3GiB 2.9s
+[server] loaded   19.6GiB 11.3s  cuda0=11.3GiB ram=8.3GiB
+[server] kv       0.1/6.9GiB cuda0 elastic slots=6 ceiling=589824
+cold-six: cached tokens [0, 97170, 97170, 97170, 97170, 97170], full reads 1
+[server] warning: this CPU has no AVX-512: the expert kernels run on AVX-2 (multi-token for the i-quant gate/up rows)
+[server] planning weight allocation
+[server] auto     ram-experts=16.9GB pool-affinity=auto pool=23
+[server] ram      floor 5.3 GiB (0.0 file cache) of 52.5 GiB free, 0.0 GiB experts on SSD, RAM copy target 7.8 GiB
+[server] placed   cuda0 11.3GiB 1.2s
+[server] placed   ram 8.3GiB 2.9s
+[server] loaded   19.6GiB 11.2s  cuda0=11.3GiB ram=8.3GiB
+[server] kv       0.1/6.9GiB cuda0 elastic slots=6 ceiling=589824
+shared-16384-reference-0: cached tokens [0], full reads 1
+shared-16384-reference-1: cached tokens [0], full reads 1
+shared-16384-reference-2: cached tokens [0], full reads 1
+shared-16384-reference-3: cached tokens [0], full reads 1
+shared-16384-reference-4: cached tokens [0], full reads 1
+shared-16384-reference-5: cached tokens [0], full reads 1
+[server] warning: this CPU has no AVX-512: the expert kernels run on AVX-2 (multi-token for the i-quant gate/up rows)
+[server] planning weight allocation
+[server] auto     ram-experts=16.9GB pool-affinity=auto pool=23
+[server] ram      floor 5.3 GiB (0.0 file cache) of 51.8 GiB free, 0.0 GiB experts on SSD, RAM copy target 7.8 GiB
+[server] placed   cuda0 11.3GiB 1.2s
+[server] placed   ram 8.3GiB 2.9s
+[server] loaded   19.6GiB 11.3s  cuda0=11.3GiB ram=8.3GiB
+[server] kv       0.1/6.9GiB cuda0 elastic slots=6 ceiling=589824
+shared-16384: cached tokens [16384, 16384, 16384, 16384, 16384, 0], full reads 1
+[server] warning: this CPU has no AVX-512: the expert kernels run on AVX-2 (multi-token for the i-quant gate/up rows)
+[server] planning weight allocation
+[server] auto     ram-experts=16.9GB pool-affinity=auto pool=23
+[server] ram      floor 5.3 GiB (0.0 file cache) of 52.4 GiB free, 0.0 GiB experts on SSD, RAM copy target 7.8 GiB
+[server] placed   cuda0 11.3GiB 1.2s
+[server] placed   ram 8.3GiB 2.8s
+[server] loaded   19.6GiB 11.1s  cuda0=11.3GiB ram=8.3GiB
+[server] kv       0.1/6.9GiB cuda0 elastic slots=6 ceiling=589824
+shared-97170-reference-0: cached tokens [0], full reads 1
+shared-97170-reference-1: cached tokens [0], full reads 1
+shared-97170-reference-2: cached tokens [0], full reads 1
+shared-97170-reference-3: cached tokens [0], full reads 1
+shared-97170-reference-4: cached tokens [0], full reads 1
+shared-97170-reference-5: cached tokens [0], full reads 1
+[server] warning: this CPU has no AVX-512: the expert kernels run on AVX-2 (multi-token for the i-quant gate/up rows)
+[server] planning weight allocation
+[server] auto     ram-experts=16.9GB pool-affinity=auto pool=23
+[server] ram      floor 5.3 GiB (0.0 file cache) of 52.0 GiB free, 0.0 GiB experts on SSD, RAM copy target 7.8 GiB
+[server] placed   cuda0 11.3GiB 1.2s
+[server] placed   ram 8.3GiB 2.9s
+[server] loaded   19.6GiB 11.5s  cuda0=11.3GiB ram=8.3GiB
+[server] kv       0.1/6.9GiB cuda0 elastic slots=6 ceiling=589824
+shared-97170: cached tokens [0, 97170, 97170, 97170, 97170, 97170], full reads 1
+Session prefix qualification: FAIL; /tmp/basalt-session-prefix-4lkbeja0/report.json
+session_prefix_gpu.py exited with 1

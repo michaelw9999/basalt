@@ -1,0 +1,16 @@
+=== Provenance & Power (Before) ===
+BASE=055e5ea9bcb8e088fd1e3a8a42450c5b0793490a
+CAND=3972ec3ec5550f05d8a93de651a2a4db04110fc4
+PACK=/data/basalt_qwen4_nvfp4/Qwen4-35B-A3B-NVFP4.basalt
+REF=/data/basalt_engine/pr-issue-1153/ref_qwen4_35b_assistant.safetensors
+bc042537bab7f09ff1753f40a4860af1fb963ef71f013f8f7afa179cfbf43aeb  /data/basalt_engine/pr-issue-1153/base-src/bin/basalt
+4945b75f80a92e9dada162ad531d3967e01522c3f45ef4f4573e7790675f4916  /data/basalt_engine/pr-issue-1153/cand-src/bin/basalt
+85e4c171f8fc96d46efb0191caac1c259d17cff6aecc25573a73abf53ffd4987  /data/basalt_engine/pr-issue-1153/cand-src/bin/basalt-bench
+713ac2fbcf8e6a97d252fa55feba7a2c21fd347e4c315ddcbc547cddcd8f646c  /data/basalt_qwen4_nvfp4/Qwen4-35B-A3B-NVFP4.basalt
+6ad492ae43420865c5fa0fb73b1fab16a71a2c285f7ed9028a2293cf3dee3957  /data/basalt_engine/pr-issue-1153/ref_qwen4_35b_assistant.safetensors
+nvcc: NVIDIA (R) Cuda compiler driver
+Copyright (c) 2005-2026 NVIDIA Corporation
+Built on Tue_Jun_09_02:43:40_PM_PDT_2026
+Cuda compilation tools, release 13.3, V13.3.73
+index, name, uuid, driver_version, memory.total [MiB], power.limit [W]
+0, NVIDIA GeForce RTX 5090 Laptop GPU, GPU-4c6ef366-c192-6d42-6000-d2f4bf78ae63, 610.57.04, 24463 MiB, [N/A]

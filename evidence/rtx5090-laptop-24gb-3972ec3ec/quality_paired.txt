@@ -1,0 +1,22 @@
+rows=13288 conversations=21 role=assistant  (+- = conversation bootstrap, 2000 resamples)
+====== KL divergence statistics (top-K + leftover bucket) ======
+Mean KLD           0.061287 +- 0.012653    (per-token naive +- 0.002278)
+  median   KLD     0.000259
+  p90      KLD     0.127862
+  p95      KLD     0.280515
+  p99      KLD     1.076284
+  p99.9    KLD     3.865196
+  max      KLD     7.205779
+====== Token statistics ======
+Same top p        94.265503 +- 0.834594 %
+Mean dp (top)     -2.016124 +- 0.370617 %
+RMS dp (top)      11.281183 +- 1.032428 %
+====== Perplexity (rows whose next token is in the stored top-K) ======
+PPL(Q)             1.213571 +- 0.034005
+PPL(base)          1.161445 +- 0.026011
+ln(PPL Q/base)     0.043902 +- 0.008784
+PPL(Q)/PPL(base)     1.044880 +- 0.009182
+rows with next token outside top-K (excluded from PPL): 0
+====== Paired A (test) vs B (test2), same positions ======
+KLD: A=0.061287+-0.012653  B=0.061287+-0.012653  A-B=0.000000  paired +-0.000000  unpaired +-0.017894  (ratio 17894333563.42x)
+top1: A=0.942655+-0.008346  B=0.942655+-0.008346  A-B=0.000000  paired +-0.000000  unpaired +-0.011803  (ratio 11802946151.73x)

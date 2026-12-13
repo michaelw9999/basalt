@@ -1,0 +1,352 @@
+{
+  "passed": false,
+  "failures": [
+    "shared-16384: emitted token or log probability differs",
+    "shared-97170: emitted token or log probability differs"
+  ],
+  "cases": [
+    {
+      "name": "stage-1",
+      "full_reads": 1,
+      "reused": [
+        0
+      ],
+      "parity": null
+    },
+    {
+      "name": "stage-2",
+      "full_reads": 0,
+      "reused": [
+        97170
+      ],
+      "parity": [
+        {
+          "identical": true,
+          "max_abs_logprob_delta": 0.0
+        }
+      ]
+    },
+    {
+      "name": "stage-3",
+      "full_reads": 0,
+      "reused": [
+        97170,
+        97170,
+        97170
+      ],
+      "parity": [
+        {
+          "identical": true,
+          "max_abs_logprob_delta": 0.0
+        },
+        {
+          "identical": true,
+          "max_abs_logprob_delta": 0.0
+        },
+        {
+          "identical": true,
+          "max_abs_logprob_delta": 0.0
+        }
+      ]
+    },
+    {
+      "name": "stage-4",
+      "full_reads": 0,
+      "reused": [
+        97170,
+        97170,
+        97170,
+        97170,
+        97170,
+        97170
+      ],
+      "parity": [
+        {
+          "identical": true,
+          "max_abs_logprob_delta": 0.0
+        },
+        {
+          "identical": true,
+          "max_abs_logprob_delta": 0.0
+        },
+        {
+          "identical": true,
+          "max_abs_logprob_delta": 0.0
+        },
+        {
+          "identical": true,
+          "max_abs_logprob_delta": 0.0
+        },
+        {
+          "identical": true,
+          "max_abs_logprob_delta": 0.0
+        },
+        {
+          "identical": true,
+          "max_abs_logprob_delta": 0.0
+        }
+      ]
+    },
+    {
+      "name": "stage-5",
+      "full_reads": 0,
+      "reused": [
+        97170,
+        97170,
+        97170,
+        97170,
+        97170,
+        97170
+      ],
+      "parity": [
+        {
+          "identical": true,
+          "max_abs_logprob_delta": 0.0
+        },
+        {
+          "identical": true,
+          "max_abs_logprob_delta": 0.0
+        },
+        {
+          "identical": true,
+          "max_abs_logprob_delta": 0.0
+        },
+        {
+          "identical": true,
+          "max_abs_logprob_delta": 0.0
+        },
+        {
+          "identical": true,
+          "max_abs_logprob_delta": 0.0
+        },
+        {
+          "identical": true,
+          "max_abs_logprob_delta": 0.0
+        }
+      ]
+    },
+    {
+      "name": "stage-6",
+      "full_reads": 0,
+      "reused": [
+        97170
+      ],
+      "parity": [
+        {
+          "identical": true,
+          "max_abs_logprob_delta": 0.0
+        }
+      ]
+    },
+    {
+      "name": "cold-six",
+      "full_reads": 1,
+      "reused": [
+        0,
+        97170,
+        97170,
+        97170,
+        97170,
+        97170
+      ],
+      "parity": [
+        {
+          "identical": true,
+          "max_abs_logprob_delta": 0.0
+        },
+        {
+          "identical": true,
+          "max_abs_logprob_delta": 0.0
+        },
+        {
+          "identical": true,
+          "max_abs_logprob_delta": 0.0
+        },
+        {
+          "identical": true,
+          "max_abs_logprob_delta": 0.0
+        },
+        {
+          "identical": true,
+          "max_abs_logprob_delta": 0.0
+        },
+        {
+          "identical": true,
+          "max_abs_logprob_delta": 0.0
+        }
+      ]
+    },
+    {
+      "name": "shared-16384-reference-0",
+      "full_reads": 1,
+      "reused": [
+        0
+      ],
+      "parity": null
+    },
+    {
+      "name": "shared-16384-reference-1",
+      "full_reads": 1,
+      "reused": [
+        0
+      ],
+      "parity": null
+    },
+    {
+      "name": "shared-16384-reference-2",
+      "full_reads": 1,
+      "reused": [
+        0
+      ],
+      "parity": null
+    },
+    {
+      "name": "shared-16384-reference-3",
+      "full_reads": 1,
+      "reused": [
+        0
+      ],
+      "parity": null
+    },
+    {
+      "name": "shared-16384-reference-4",
+      "full_reads": 1,
+      "reused": [
+        0
+      ],
+      "parity": null
+    },
+    {
+      "name": "shared-16384-reference-5",
+      "full_reads": 1,
+      "reused": [
+        0
+      ],
+      "parity": null
+    },
+    {
+      "name": "shared-16384",
+      "full_reads": 1,
+      "reused": [
+        16384,
+        16384,
+        16384,
+        16384,
+        16384,
+        0
+      ],
+      "parity": [
+        {
+          "identical": false,
+          "max_abs_logprob_delta": 2.4676349999999996
+        },
+        {
+          "identical": false,
+          "max_abs_logprob_delta": 2.1968759999999996
+        },
+        {
+          "identical": false,
+          "max_abs_logprob_delta": 2.792166999999999
+        },
+        {
+          "identical": false,
+          "max_abs_logprob_delta": 2.0957919999999994
+        },
+        {
+          "identical": false,
+          "max_abs_logprob_delta": 2.8517220000000005
+        },
+        {
+          "identical": false,
+          "max_abs_logprob_delta": 1.642252000000001
+        }
+      ]
+    },
+    {
+      "name": "shared-97170-reference-0",
+      "full_reads": 1,
+      "reused": [
+        0
+      ],
+      "parity": null
+    },
+    {
+      "name": "shared-97170-reference-1",
+      "full_reads": 1,
+      "reused": [
+        0
+      ],
+      "parity": null
+    },
+    {
+      "name": "shared-97170-reference-2",
+      "full_reads": 1,
+      "reused": [
+        0
+      ],
+      "parity": null
+    },
+    {
+      "name": "shared-97170-reference-3",
+      "full_reads": 1,
+      "reused": [
+        0
+      ],
+      "parity": null
+    },
+    {
+      "name": "shared-97170-reference-4",
+      "full_reads": 1,
+      "reused": [
+        0
+      ],
+      "parity": null
+    },
+    {
+      "name": "shared-97170-reference-5",
+      "full_reads": 1,
+      "reused": [
+        0
+      ],
+      "parity": null
+    },
+    {
+      "name": "shared-97170",
+      "full_reads": 1,
+      "reused": [
+        0,
+        97170,
+        97170,
+        97170,
+        97170,
+        97170
+      ],
+      "parity": [
+        {
+          "identical": false,
+          "max_abs_logprob_delta": 1.900792000000001
+        },
+        {
+          "identical": false,
+          "max_abs_logprob_delta": 2.9040620000000006
+        },
+        {
+          "identical": false,
+          "max_abs_logprob_delta": 3.223135
+        },
+        {
+          "identical": false,
+          "max_abs_logprob_delta": 1.9912379999999996
+        },
+        {
+          "identical": false,
+          "max_abs_logprob_delta": 2.1460850000000002
+        },
+        {
+          "identical": false,
+          "max_abs_logprob_delta": 3.174822999999999
+        }
+      ]
+    }
+  ]
+}

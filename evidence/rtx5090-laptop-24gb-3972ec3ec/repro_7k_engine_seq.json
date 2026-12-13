@@ -1,0 +1,55 @@
+{
+  "matches": 6,
+  "total": 6,
+  "max_abs_dlogprob": 0.0,
+  "per_prompt": [
+    {
+      "idx": 0,
+      "tokens_identical": true,
+      "first_diff_tok": -1,
+      "max_abs_dlogprob": 0.0,
+      "reused_A": 0,
+      "reused_B": 0
+    },
+    {
+      "idx": 1,
+      "tokens_identical": true,
+      "first_diff_tok": -1,
+      "max_abs_dlogprob": 0.0,
+      "reused_A": 0,
+      "reused_B": 0
+    },
+    {
+      "idx": 2,
+      "tokens_identical": true,
+      "first_diff_tok": -1,
+      "max_abs_dlogprob": 0.0,
+      "reused_A": 0,
+      "reused_B": 0
+    },
+    {
+      "idx": 3,
+      "tokens_identical": true,
+      "first_diff_tok": -1,
+      "max_abs_dlogprob": 0.0,
+      "reused_A": 0,
+      "reused_B": 0
+    },
+    {
+      "idx": 4,
+      "tokens_identical": true,
+      "first_diff_tok": -1,
+      "max_abs_dlogprob": 0.0,
+      "reused_A": 0,
+      "reused_B": 0
+    },
+    {
+      "idx": 5,
+      "tokens_identical": true,
+      "first_diff_tok": -1,
+      "max_abs_dlogprob": 0.0,
+      "reused_A": 0,
+      "reused_B": 0
+    }
+  ]
+}
