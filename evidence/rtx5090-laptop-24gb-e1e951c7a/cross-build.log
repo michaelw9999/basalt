@@ -1,0 +1,5 @@
+[1/5] Building CXX object CMakeFiles/core.dir/src/core/pooled_kv.cpp.o
+[2/5] Building CXX object CMakeFiles/model_inkling2.dir/src/models/inkling2/dflash2_hook.cpp.o
+[3/5] Building CXX object CMakeFiles/model_inkling2.dir/src/models/inkling2/dspark_hook.cpp.o
+[4/5] Building CXX object CMakeFiles/model_ernie55.dir/src/models/ernie55/session.cpp.o
+[5/5] Building CXX object CMakeFiles/model_ernie55.dir/src/models/ernie55/session_state.cpp.o

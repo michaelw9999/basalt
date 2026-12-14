@@ -1,0 +1,96 @@
+=== PR #2511 ABBA Shared-16001-Prefix + Non-4-Aligned COW (4002/8003/16001, pinned --expert-cache 9000) ===
+  A1_base : adm_ms={1:79.4, 2:69.4, 3:70.5} (sum=219.3 ms) | reused={1: 16001, 2: 16001, 3: 16001} rewind={0: 8003, 1: 4002} cow={1: 0, 2: 16060, 3: 16060} | VRAM ready=18978 -> 1slot=19120 -> 4slots=20038 (delta_3copies=+918 MiB) -> post_cow=19934 MiB
+  B1_cand : adm_ms={1:85.7, 2:72.5, 3:65.2} (sum=223.4 ms) | reused={1: 16001, 2: 16001, 3: 16001} rewind={0: 8003, 1: 4002} cow={1: 0, 2: 16060, 3: 16060} | VRAM ready=18978 -> 1slot=19120 -> 4slots=19504 (delta_3copies=+384 MiB) -> post_cow=19634 MiB
+  B2_cand : adm_ms={1:85.1, 2:78.4, 3:62.8} (sum=226.3 ms) | reused={1: 16001, 2: 16001, 3: 16001} rewind={0: 8003, 1: 4002} cow={1: 0, 2: 16060, 3: 16060} | VRAM ready=18978 -> 1slot=19120 -> 4slots=19504 (delta_3copies=+384 MiB) -> post_cow=19634 MiB
+  A2_base : adm_ms={1:88.1, 2:69.5, 3:62.2} (sum=219.9 ms) | reused={1: 16001, 2: 16001, 3: 16001} rewind={0: 8003, 1: 4002} cow={1: 0, 2: 16060, 3: 16060} | VRAM ready=18978 -> 1slot=19120 -> 4slots=20038 (delta_3copies=+918 MiB) -> post_cow=19934 MiB
+  PARITY  : A1vsB1 exact=True max_|d_lp|=0 (256 tok); A2vsB2 exact=True max_|d_lp|=0 (256 tok)
+  ADMIT   : base=219.6 ms, cand=224.9 ms, speedup=0.98x (+2.4%)
+  VRAM    : 3-copy delta base=+918 MiB, cand=+384 MiB, saved=534 MiB
+
+=== PR #2511 --kv-pool 32768 Reservoir + Non-4-Aligned COW Parity Check ===
+  base: adm_sum=219.7 ms, delta_3copies=+730 MiB
+  cand: adm_sum=216.2 ms, delta_3copies=+196 MiB
+  PARITY (--kv-pool 32768): exact=True max_|d_lp|=0 (256 tok)
+
+=== PR #2511 Unpinned Auto-Sized Expert Cache Check (4 slots sharing 16001 prefix) ===
+  [base] VRAM ready=21204 -> 1slot=21348 -> 4slots=22182 -> post_cow=22052 MiB
+    basalt generate: 4 slots: 0.06 GiB of KV cache and state per slot (32768 tokens), 0.25 GiB in all; the slots beyond the solo one take 0.18 GiB of VRAM on CUDA0 that the expert cache would otherwise hold
+    basalt generate: expert cache auto: 20.16 GiB free, 544 MiB reserved (+2 MiB for the draft head, +1159 MiB for what the start loads after, +61 MiB for the first requests) -> 10240 slots
+    basalt generate: elastic KV: 4096 cells backed per session, the other 1.27 GiB of KV are the expert cache's last 771 slots until a request needs them
+    basalt generate: expert cache 10240 slots, 16.88 GiB of VRAM; policy is
+    basalt serve: elastic KV: 16588 cells backed (+146 MiB), the expert cache 10240 -> 10240 slots, in 0.9 ms
+    basalt serve: elastic KV: 16588 -> 4096 cells backed, the expert cache 10240 -> 10240 slots, in 0.7 ms
+    basalt serve: elastic KV: 8600 cells backed (+52 MiB), the expert cache 10240 -> 10240 slots, in 0.3 ms
+    basalt serve: elastic KV: 8600 -> 4096 cells backed, the expert cache 10240 -> 10240 slots, in 0.4 ms
+    basalt serve: elastic KV: about 131072 cells fit in the 4 sessions (131072 at full context) before the expert cache reaches the 314 slots a prompt chunk needs
+    basalt serve: elastic KV: 8184 cells backed (+46 MiB), the expert cache 10240 -> 10240 slots, in 0.3 ms
+    basalt serve: elastic KV: 8184 -> 4904 cells backed, the expert cache 10240 -> 10240 slots, in 0.1 ms
+    basalt serve: elastic KV: 9820 cells backed (+24 MiB), the expert cache 10240 -> 10240 slots, in 0.3 ms
+    basalt serve: elastic KV: 9820 -> 8192 cells backed, the expert cache 10240 -> 10240 slots, in 0.1 ms
+    basalt serve: elastic KV: 16384 cells backed (+92 MiB), the expert cache 10240 -> 10240 slots, in 0.4 ms
+    basalt serve: elastic KV: 16176 cells backed (+248 MiB), the expert cache 10240 -> 10240 slots, in 0.7 ms
+    basalt serve: elastic KV: 16176 cells backed (+248 MiB), the expert cache 10240 -> 10240 slots, in 0.7 ms
+    basalt serve: elastic KV: 16176 cells backed (+248 MiB), the expert cache 10240 -> 10240 slots, in 0.7 ms
+    basalt serve: elastic KV: 16384 -> 8192 cells backed, the expert cache 10240 -> 10240 slots, in 0.4 ms
+    basalt serve: elastic KV: 16176 -> 4904 cells backed, the expert cache 10240 -> 10240 slots, in 0.4 ms
+    basalt serve: elastic KV: 4904 -> 4096 cells backed, the expert cache 10240 -> 10240 slots, in 0.4 ms
+    basalt serve: elastic KV: 20272 cells backed (+48 MiB), the expert cache 10240 -> 10240 slots, in 0.4 ms
+    basalt serve: elastic KV: 20272 cells backed (+48 MiB), the expert cache 10240 -> 10240 slots, in 0.3 ms
+  [cand] VRAM ready=21204 -> 1slot=21348 -> 4slots=21648 -> post_cow=21752 MiB
+    basalt generate: 4 slots: 0.06 GiB of KV cache and state per slot (32768 tokens), 0.25 GiB in all; the slots beyond the solo one take 0.18 GiB of VRAM on CUDA0 that the expert cache would otherwise hold
+    basalt generate: expert cache auto: 20.16 GiB free, 544 MiB reserved (+2 MiB for the draft head, +1159 MiB for what the start loads after, +61 MiB for the first requests) -> 10240 slots
+    basalt generate: elastic KV: 4096 cells backed per session, the other 1.27 GiB of KV are the expert cache's last 771 slots until a request needs them
+    basalt generate: expert cache 10240 slots, 16.88 GiB of VRAM; policy is
+    basalt serve: elastic KV: 16588 cells backed (+146 MiB), the expert cache 10240 -> 10240 slots, in 2.4 ms
+    basalt serve: elastic KV: 16588 -> 4096 cells backed, the expert cache 10240 -> 10240 slots, in 6.2 ms
+    basalt serve: elastic KV: 8600 cells backed (+52 MiB), the expert cache 10240 -> 10240 slots, in 0.7 ms
+    basalt serve: elastic KV: 8600 -> 4096 cells backed, the expert cache 10240 -> 10240 slots, in 0.8 ms
+    basalt serve: elastic KV: about 131072 cells fit in the 4 sessions (131072 at full context) before the expert cache reaches the 314 slots a prompt chunk needs
+    basalt serve: elastic KV: 8184 cells backed (+46 MiB), the expert cache 10240 -> 10240 slots, in 0.7 ms
+    basalt serve: elastic KV: 8184 -> 4904 cells backed, the expert cache 10240 -> 10240 slots, in 0.1 ms
+    basalt serve: elastic KV: 9820 cells backed (+24 MiB), the expert cache 10240 -> 10240 slots, in 0.6 ms
+    basalt serve: elastic KV: 9820 -> 8192 cells backed, the expert cache 10240 -> 10240 slots, in 3.9 ms
+    basalt serve: elastic KV: 16384 cells backed (+92 MiB), the expert cache 10240 -> 10240 slots, in 1.6 ms
+    basalt serve: elastic KV: 16176 cells backed (+70 MiB), the expert cache 10240 -> 10240 slots, in 1.0 ms
+    basalt serve: elastic KV: 16176 cells backed (+70 MiB), the expert cache 10240 -> 10240 slots, in 0.9 ms
+    basalt serve: elastic KV: 16176 cells backed (+70 MiB), the expert cache 10240 -> 10240 slots, in 0.9 ms
+    basalt serve: elastic KV: 8184 cells backed (+46 MiB), the expert cache 10240 -> 10240 slots, in 0.7 ms
+    basalt serve: elastic KV: 8184 -> 4096 cells backed, the expert cache 10240 -> 10240 slots, in 1.0 ms
+    basalt serve: elastic KV: 1024 cells backed (+78 MiB), the expert cache 10240 -> 10240 slots, in 1.0 ms
+    basalt serve: elastic KV: 20272 cells backed (+48 MiB), the expert cache 10240 -> 10240 slots, in 0.9 ms
+    basalt serve: elastic KV: 20272 cells backed (+48 MiB), the expert cache 10240 -> 10240 slots, in 1.0 ms
+
+=== PR #2511 64K & 128K Elastic KV Grow Latency (base vs cand) ===
+  depth=65536 base: wall=5093.0 ms
+    basalt generate: elastic KV: 4096 cells backed per session, the other 1.43 GiB of KV are the expert cache's last 867 slots until a request needs them
+    basalt serve: elastic KV: 53656 cells backed (+572 MiB), the expert cache 7000 -> 7000 slots, in 2.8 ms
+    basalt serve: elastic KV: 53656 -> 4096 cells backed, the expert cache 7000 -> 7000 slots, in 6.6 ms
+    basalt serve: elastic KV: 27236 cells backed (+266 MiB), the expert cache 7000 -> 7000 slots, in 1.2 ms
+    basalt serve: elastic KV: 27236 -> 4096 cells backed, the expert cache 7000 -> 7000 slots, in 12.4 ms
+    basalt serve: elastic KV: about 131072 cells fit in the 1 session (131072 at full context) before the expert cache reaches the 320 slots a prompt chunk needs
+    basalt serve: elastic KV: 65740 cells backed (+714 MiB), the expert cache 7000 -> 7000 slots, in 3.4 ms
+  depth=65536 cand: wall=5045.1 ms
+    basalt generate: elastic KV: 4096 cells backed per session, the other 1.43 GiB of KV are the expert cache's last 867 slots until a request needs them
+    basalt serve: elastic KV: 53656 cells backed (+572 MiB), the expert cache 7000 -> 7000 slots, in 8.7 ms
+    basalt serve: elastic KV: 53656 -> 4096 cells backed, the expert cache 7000 -> 7000 slots, in 7.8 ms
+    basalt serve: elastic KV: 27236 cells backed (+266 MiB), the expert cache 7000 -> 7000 slots, in 3.7 ms
+    basalt serve: elastic KV: 27236 -> 4096 cells backed, the expert cache 7000 -> 7000 slots, in 15.2 ms
+    basalt serve: elastic KV: about 131072 cells fit in the 1 session (131072 at full context) before the expert cache reaches the 320 slots a prompt chunk needs
+    basalt serve: elastic KV: 65740 cells backed (+714 MiB), the expert cache 7000 -> 7000 slots, in 10.2 ms
+  depth=131072 base: wall=8662.0 ms
+    basalt generate: elastic KV: 4096 cells backed per session, the other 1.44 GiB of KV are the expert cache's last 876 slots until a request needs them
+    basalt serve: elastic KV: 53656 cells backed (+572 MiB), the expert cache 7000 -> 7000 slots, in 2.8 ms
+    basalt serve: elastic KV: 53656 -> 4096 cells backed, the expert cache 7000 -> 7000 slots, in 2.6 ms
+    basalt serve: elastic KV: 27236 cells backed (+266 MiB), the expert cache 7000 -> 7000 slots, in 1.2 ms
+    basalt serve: elastic KV: 27236 -> 4096 cells backed, the expert cache 7000 -> 7000 slots, in 12.6 ms
+    basalt serve: elastic KV: about 132096 cells fit in the 1 session (132096 at full context) before the expert cache reaches the 320 slots a prompt chunk needs
+    basalt serve: elastic KV: 131276 cells backed (+1470 MiB), the expert cache 7000 -> 7000 slots, in 6.9 ms
+  depth=131072 cand: wall=8677.9 ms
+    basalt generate: elastic KV: 4096 cells backed per session, the other 1.44 GiB of KV are the expert cache's last 876 slots until a request needs them
+    basalt serve: elastic KV: 53656 cells backed (+572 MiB), the expert cache 7000 -> 7000 slots, in 9.0 ms
+    basalt serve: elastic KV: 53656 -> 4096 cells backed, the expert cache 7000 -> 7000 slots, in 9.0 ms
+    basalt serve: elastic KV: 27236 cells backed (+266 MiB), the expert cache 7000 -> 7000 slots, in 3.9 ms
+    basalt serve: elastic KV: 27236 -> 4096 cells backed, the expert cache 7000 -> 7000 slots, in 15.2 ms
+    basalt serve: elastic KV: about 132096 cells fit in the 1 session (132096 at full context) before the expert cache reaches the 320 slots a prompt chunk needs
+    basalt serve: elastic KV: 131276 cells backed (+1470 MiB), the expert cache 7000 -> 7000 slots, in 20.7 ms
+ALL PR #2511 GPU CHECKS PASSED

@@ -1,0 +1,18 @@
+007d95dd4 0 -6 ownership-old: ownership.cpp:54: int main(int, char**): Assertion `a.privatize_bytes(0)==(test==0?3:1)*G' failed.
+007d95dd4 1 -6 ownership-old: ownership.cpp:20: bool basalt::core::vmm::release_range(uint8_t*, uint64_t): Assertion `!live.count(v+i)' failed.
+007d95dd4 2 -6 ownership-old: ownership.cpp:47: int main(int, char**): Assertion `a.shared_bytes()==3*G' failed.
+007d95dd4 3 -6 ownership-old: ownership.cpp:47: int main(int, char**): Assertion `a.shared_bytes()==3*G' failed.
+007d95dd4 6 -6 ownership-old: ownership.cpp:20: bool basalt::core::vmm::release_range(uint8_t*, uint64_t): Assertion `!live.count(v+i)' failed.
+007d95dd4 7 -6 ownership-old: ownership.cpp:52: int main(int, char**): Assertion `!b.usable()' failed.
+e1e951c7a
+case 0: retained=3 free=5 OK
+case 1: retained=1 free=7 OK
+case 2: retained=0 free=8 OK
+case 3: retained=1 free=7 OK
+case 4: retained=0 free=8 OK
+case 5: retained=0 free=8 OK
+case 6: retained=1 free=7 OK
+case 7: retained=1 free=7 OK
+case 8: retained=0 free=8 OK
+case 9: retained=0 free=8 OK
+

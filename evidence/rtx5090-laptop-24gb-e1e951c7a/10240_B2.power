@@ -1,0 +1,4 @@
+timestamp, enforced.power.limit [W], temperature.gpu, memory.used [MiB]
+2026/12/14 15:18:40.696, 175.00 W, 65, 2 MiB
+timestamp, enforced.power.limit [W], temperature.gpu, memory.used [MiB]
+2026/12/14 15:18:58.390, 175.00 W, 66, 2 MiB

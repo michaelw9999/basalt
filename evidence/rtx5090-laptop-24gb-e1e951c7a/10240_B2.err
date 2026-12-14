@@ -1,0 +1,9 @@
+basalt-bench: starting /data/basalt_engine/review-dec14/cow/bin/basalt (log: /tmp/basalt-bench-1633942/engine.log)
+basalt-bench: engine: warning: this CPU has no AVX-512: the expert kernels run on AVX-2 (multi-token for the i-quant gate/up rows)
+basalt-bench: engine: warning: the whole complement does not fit in RAM (FileExpertSource: the RAM has no room for any expert of the complement); the hottest 0.00 GiB are kept in RAM
+basalt-bench: loading 19.6 GiB
+basalt-bench: loading weights 19.6 / 19.6 GiB done (2 s)
+basalt-bench: engine ready in 5 s
+  run 1 conv    355.5 tok/s, 1200 tokens
+  run 2 conv    378.4 tok/s, 1200 tokens
+  run 3 conv    380.8 tok/s, 1200 tokens

@@ -1,0 +1,21 @@
+A=fe04077d9f327b0eef73e5a0eb9266876a6c1eb2
+B=e1e951c7a4b4cebe2e326ff408950c75599cd968
+Release, Linux x86-64, BASALT_MODELS=qwen4exp, CUDA_ARCHITECTURES=120
+CPU: Intel Core Ultra 9 285K, CUDA_VISIBLE_DEVICES="" ctest --test-dir <build> -L cpu -LE avx512 -j4 --output-on-failure
+GPU: NVIDIA GeForce RTX 5090 Laptop GPU 24 GB; CUDA 13.3.73. Native builds from git archive of A and B. No adapter or loop overrides.
+NVIDIA_TF32_OVERRIDE=0 GGML_CUDA_FORCE_CUBLAS_COMPUTE_32F=1
+Cross-build: Release, BASALT_MODELS=ernie55;inkling2, WERROR=ON. Compiled the five caller translation units listed in cross-build.log; not full model runs.
+Local CPU fault injection, not hardware failures: compiled the real src/core/elastic_array.cpp with a simulated driver and CUDA runtime, counting retained mappings and free pages in an eight-page KvReservoir. Every driver release asserted no live mapping referenced the handle; each range release asserted no live address in the range.
+0 destructor sync failed; 1 destructor middle unmap failed; 2 rollback unmap failed with successful destructor retry; 3 rollback unmap failed and destructor retry failed; 4 second destination map failed with successful restore; 5 same with failed access on restore; 6 scratch unmap failed; 7 scratch stream synchronization failed; 8 final COW access failed; 9 final COW remap failed.
+713ac2fbcf8e6a97d252fa55feba7a2c21fd347e4c315ddcbc547cddcd8f646c  /data/basalt_qwen4_nvfp4/Qwen4-35B-A3B-NVFP4.basalt
+f54cafdd93774134ed21a9ece99025082a7aa542f71a2e1463f3af460e9c21db  base/bin/basalt
+5c954c4a8ab89feba4b73ded2b8a96c0990fc45192eeb2d9886866dc8042e6b0  base/bin/basalt-bench
+Single-slot: for cache N=10240, then 9000, in order A1 B1 B2 A2. Each tags a new process, 3 repetitions in that process. Use the first for cold comparison. Each executable is from the same tree as its engine. Raw JSON commit stamps are unknown for source archives; the revision-to-executable mapping above and binaries.txt identify the builds.
+basalt-bench --engine <engine> --model Qwen4-35B-A3B-NVFP4.basalt -t conv -r 3 --seed 42 -o json -- --kv int8 --expert-cache N --adapt-every 0
+The gpu.txt snapshot preceded the unit tests. Each benchmark's .power file is its own before/after enforced limit and temperature. See power_limit, engine_info and peer_tier in the benchmark JSON for actual placement and power.
+Multi-slot scenario (scenario.log): separate processes in A1 B1 B2 A2 order with --serve --kv int8 --max-running 4 --max-context 32768 --expert-cache 9000 --adapt-every 0 --reproducible --prompt-cache 8 --checkpoint-pool-mib 1024, then an A/B control adding --kv-pool 32768. Sample GPU memory.used after slot 0 and after the three followers. Unaligned checkpoint boundaries at 4002, 8003, 16001; simultaneous rewinds, reset and continuation. Greedy BGEN requests, logprobs=0. The later unpinned and long grow checks are diagnostics, not controlled performance claims.
+The 150 W snapshot in gpu.txt is the device state before the two unit tests, not the power at benchmark time. See scenario.power for the scenario boundary snapshots.
+For the host-only failure diagnostic, from B's source tree (GCC 16, CUDA headers only):
+g++ -std=c++20 -Iinclude -I/opt/cuda/include -x c++ ownership.cpp.txt src/core/elastic_array.cpp -o ownership
+./ownership
+For the old tree 007d95dd4, compile with -DOLD_API and pass an individual case number. The failure assertions at the beginning of fault-check.log are the expected negative controls from that earlier revision. No production fault hooks or runtime settings are involved.

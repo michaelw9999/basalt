@@ -1,0 +1,57 @@
+#include "basalt/core/elastic_array.hpp"
+#include "basalt/core/vmm.hpp"
+#include "basalt/core/device.hpp"
+#include <map>
+#include <cassert>
+#include <cstdio>
+#include <cstring>
+using namespace basalt::core;
+using H=unsigned long long;
+static std::map<uint8_t*, H> live;
+static int bad_access=0, bad_unmap=0, bad_sync=0, bad_stream=0, bad_map=0;
+static H gen=0;
+static bool fail(int& n){return n>0 && --n==0;}
+constexpr uint64_t G=128;
+namespace basalt::core {
+bool device_memory(int,uint64_t&,uint64_t&,std::string&){return false;}
+namespace vmm {
+bool supported(){return true;} uint64_t granularity(){return G;}
+uint8_t* reserve(uint64_t n){return new uint8_t[n];}
+bool release_range(uint8_t* v,uint64_t n){for(uint64_t i=0;i<n;i+=G) assert(!live.count(v+i));delete[] v;return true;}
+H create(uint64_t,bool*){return ++gen;}
+bool release(H h){for(const auto& kv:live)assert(kv.second!=h);return true;}
+bool map_only(uint8_t* v,uint64_t,H h){if(fail(bad_map))return false; assert(live.emplace(v,h).second);return true;}
+bool set_access(uint8_t*,uint64_t,bool){return !fail(bad_access);}
+bool unmap_only(uint8_t* v,uint64_t){if(fail(bad_unmap))return false;assert(live.erase(v)==1);return true;}
+}}
+extern "C" {
+cudaError_t cudaGetDevice(int* d){*d=0;return cudaSuccess;} cudaError_t cudaSetDevice(int){return cudaSuccess;}
+cudaError_t cudaDeviceSynchronize(){return fail(bad_sync)?cudaErrorUnknown:cudaSuccess;}
+cudaError_t cudaStreamSynchronize(cudaStream_t){return fail(bad_stream)?cudaErrorUnknown:cudaSuccess;}
+cudaError_t cudaMemsetAsync(void*,int,size_t,cudaStream_t){return cudaSuccess;}
+cudaError_t cudaMemcpyAsync(void*,const void*,size_t,cudaMemcpyKind,cudaStream_t){return cudaSuccess;}
+cudaError_t cudaMalloc(void**,size_t){abort();} cudaError_t cudaFree(void*){abort();} cudaError_t cudaGetLastError(){abort();}
+}
+namespace basalt::core::vmm {bool map_handle(uint8_t* v,uint64_t n,H h,bool ro){if(!map_only(v,n,h))return false;if(set_access(v,n,ro))return true;unmap_only(v,n);return false;}}
+#ifdef OLD_API
+#define OPEN(obj) obj.open(4*G,e,1)
+#else
+#define OPEN(obj) obj.open(4*G,e,1,true)
+#endif
+int main(int argc, char**argv){std::string e;
+for(int test=argc>1?std::atoi(argv[1]):0;test<(argc>1?std::atoi(argv[1])+1:10);++test){
+ KvReservoir r; assert(r.hold(8*G,G,{vmm::create,vmm::release},e));
+ const auto initially=live.size();
+ { ElasticArray a; assert(OPEN(a) && a.ensure(3*G,0,e,nullptr,&r));
+ { ElasticArray b; assert(OPEN(b));
+ if(test==2 || test==3){bad_access=1;bad_unmap=1;assert(!b.share_prefix_from(a,3*G,e) && !b.usable());assert(a.shared_bytes()==3*G);if(test==3)bad_unmap=3;}
+ else if(test==4 || test==5){assert(b.ensure(2*G,0,e,nullptr,&r));bad_map=2;bad_access=test==5?1:0;assert(!b.share_prefix_from(a,3*G,e));assert(b.usable()==(test==4));assert(r.free_pages()==3);}
+ else {assert(b.share_prefix_from(a,3*G,e)==3*G);
+ if(test==0)bad_sync=1;
+ if(test==1)bad_unmap=2;
+ if(test>=6){if(test==6)bad_unmap=1;if(test==7)bad_stream=1;if(test==8)bad_access=2;if(test==9)bad_map=2;assert(!b.privatize_from(2*G,0,e,nullptr,&r));assert(!b.usable());}}
+ }
+ if(test==0||test==1)assert(a.privatize_bytes(0)==(test==0?3:1)*G);
+ }
+ size_t lost=test==0?3:(test==1||test==3||test==6||test==7?1:0);assert(live.size()==initially+lost);assert(r.free_pages()==8-lost);printf("case %d: retained=%zu free=%llu OK\n",test,lost,(H)r.free_pages());
+}}
