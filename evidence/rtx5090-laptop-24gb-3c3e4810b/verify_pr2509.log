@@ -1,0 +1,59 @@
+=== 1a. MTP Greedy Parity (C=8, --expert-cache 6500, --drafter mtp, 280 tok/slot, NO --reproducible) ===
+  base: 1964 tok (453.0 tok/s, 143.6 W, acc 1099/1474)
+  cand: 1964 tok (438.3 tok/s, 144.6 W, acc 839/1118)
+  greedy_exact_match=True
+
+=== 1b. DFlash2 Greedy Parity (C=8, --expert-cache 10240, --drafter dflash2, 280 tok/slot, NO --reproducible) ===
+  base: 1964 tok (722.6 tok/s, 151.3 W, acc 1381/1959)
+  cand: 1964 tok (699.1 tok/s, 145.9 W, acc 1340/1885)
+  greedy_exact_match=True
+
+=== 1c. Two-Turn MTP Continuity (Turn 1 C=8 spilled --expert-cache 4000 240 tok/slot -> Turn 2 C=2 drafted 128 tok/slot, NO --reproducible) ===
+  Turn1 greedy_exact=True (base 283.3 vs cand 278.8 tok/s)
+  Turn2 greedy_exact=True (base 218.1 vs cand 215.5 tok/s)
+  Turn1 MTP drafts accepted: base=943/1318, cand=889/1248
+  Turn2 MTP drafts accepted: base=164/189, cand=164/191
+
+=== 1d. Long MTP Spilled Check (C=8, --expert-cache 4000, --drafter mtp, temp=1.0 top_p=0.95 top_k=20, 320 tok/slot) ===
+  base: 2299 tok (288.9 tok/s, 123.8 W, acc 1270/1773)
+  cand: 2299 tok (277.2 tok/s, 122.0 W, acc 782/1111)
+
+=== 2. Ordered ABBA Matrix across C = 2, 4, 8, 16 ===
+  spill4000_t1_mtp C= 2 | A1= 199.2 B1= 197.6 B2= 197.9 A2= 199.6 | base= 199.4 cand= 197.8 ( -0.8%) | W=124/123 | acc=322/424 -> 316/415
+  spill4000_t1_mtp C= 4 | A1= 257.0 B1= 256.6 B2= 254.5 A2= 258.0 | base= 257.5 cand= 255.5 ( -0.8%) | W=125/125 | acc=618/870 -> 593/839
+  spill4000_t1_mtp C= 8 | A1= 298.6 B1= 295.0 B2= 294.3 A2= 296.5 | base= 297.5 cand= 294.6 ( -1.0%) | W=127/126 | acc=1189/1708 -> 1146/1661
+  spill4000_t1_mtp C=16 | A1= 364.5 B1= 357.3 B2= 364.3 A2= 365.5 | base= 365.0 cand= 360.8 ( -1.1%) | W=131/127 | acc=2153/2859 -> 1361/1832
+  spill4000_t1_df2 C= 2 | A1= 240.9 B1= 233.3 B2= 237.5 A2= 243.2 | base= 242.1 cand= 235.4 ( -2.8%) | W=118/119 | acc=399/504 -> 392/500
+  spill4000_t1_df2 C= 4 | A1= 280.6 B1= 272.5 B2= 273.9 A2= 275.6 | base= 278.1 cand= 273.2 ( -1.8%) | W=126/122 | acc=742/1176 -> 718/1149
+  spill4000_t1_df2 C= 8 | A1= 334.7 B1= 333.2 B2= 330.6 A2= 330.8 | base= 332.8 cand= 331.9 ( -0.3%) | W=122/123 | acc=1420/2214 -> 1383/2118
+  spill4000_t1_df2 C=16 | A1= 372.0 B1= 361.7 B2= 378.3 A2= 380.3 | base= 376.2 cand= 370.0 ( -1.6%) | W=123/123 | acc=2116/3063 -> 1978/2895
+  spill6500_mtp    C= 2 | A1= 299.2 B1= 296.2 B2= 301.0 A2= 280.1 | base= 289.6 cand= 298.6 ( +3.1%) | W=136/141 | acc=313/404 -> 309/397
+  spill6500_mtp    C= 4 | A1= 391.6 B1= 391.0 B2= 350.6 A2= 398.1 | base= 394.9 cand= 370.8 ( -6.1%) | W=148/150 | acc=550/767 -> 518/721
+  spill6500_mtp    C= 8 | A1= 477.0 B1= 459.5 B2= 462.6 A2= 469.4 | base= 473.2 cand= 461.1 ( -2.6%) | W=146/146 | acc=1069/1439 -> 888/1194
+  spill6500_mtp    C=16 | A1= 559.4 B1= 568.4 B2= 563.6 A2= 567.2 | base= 563.3 cand= 566.0 ( +0.5%) | W=147/148 | acc=1909/2502 -> 1167/1510
+  spill6500_df2    C= 2 | A1= 343.1 B1= 334.5 B2= 338.0 A2= 344.9 | base= 344.0 cand= 336.2 ( -2.3%) | W=126/138 | acc=381/532 -> 373/529
+  spill6500_df2    C= 4 | A1= 425.8 B1= 409.0 B2= 411.7 A2= 416.9 | base= 421.4 cand= 410.3 ( -2.6%) | W=142/146 | acc=653/1092 -> 616/1041
+  spill6500_df2    C= 8 | A1= 519.2 B1= 529.4 B2= 523.6 A2= 517.8 | base= 518.5 cand= 526.5 ( +1.5%) | W=143/143 | acc=1205/1808 -> 1226/1853
+  spill6500_df2    C=16 | A1= 680.6 B1= 634.7 B2= 622.5 A2= 643.9 | base= 662.3 cand= 628.6 ( -5.1%) | W=141/140 | acc=1977/2698 -> 1794/2510
+  cache9500_mtp    C= 2 | A1= 335.1 B1= 324.3 B2= 332.0 A2= 335.7 | base= 335.4 cand= 328.2 ( -2.2%) | W=139/144 | acc=229/320 -> 218/310
+  cache9500_mtp    C= 4 | A1= 414.1 B1= 416.7 B2= 409.7 A2= 418.5 | base= 416.3 cand= 413.2 ( -0.7%) | W=142/134 | acc=402/582 -> 259/376
+  cache9500_mtp    C= 8 | A1= 505.0 B1= 510.1 B2= 499.2 A2= 507.2 | base= 506.1 cand= 504.7 ( -0.3%) | W=151/152 | acc=718/1017 -> 557/796
+  cache9500_mtp    C=16 | A1= 634.8 B1= 632.6 B2= 637.2 A2= 630.1 | base= 632.4 cand= 634.9 ( +0.4%) | W=135/140 | acc=1365/1787 -> 1037/1353
+  cache9500_df2    C= 2 | A1= 417.5 B1= 408.2 B2= 409.7 A2= 418.5 | base= 418.0 cand= 408.9 ( -2.2%) | W=134/135 | acc=296/414 -> 289/401
+  cache9500_df2    C= 4 | A1= 451.8 B1= 432.5 B2= 445.6 A2= 451.6 | base= 451.7 cand= 439.1 ( -2.8%) | W=144/145 | acc=488/822 -> 461/780
+  cache9500_df2    C= 8 | A1= 600.2 B1= 594.8 B2= 593.5 A2= 600.6 | base= 600.4 cand= 594.2 ( -1.0%) | W=142/146 | acc=900/1382 -> 869/1343
+  cache9500_df2    C=16 | A1= 811.6 B1= 788.6 B2= 810.1 A2= 813.4 | base= 812.5 cand= 799.3 ( -1.6%) | W=140/139 | acc=1476/1947 -> 1363/1789
+
+=== 2b. --spec 1 Oracle Reference (spill4000_t1, C=8 & C=16) ===
+  oracle --spec 1 spill4000_t1_mtp C= 8 |  273.1 tok/s | W=133
+  oracle --spec 1 spill4000_t1_mtp C=16 |  337.4 tok/s | W=127
+  oracle --spec 1 spill4000_t1_df2 C= 8 |  269.0 tok/s | W=126
+  oracle --spec 1 spill4000_t1_df2 C=16 |  341.8 tok/s | W=128
+
+=== 3. Single-Slot basalt-bench ABBA (conv,struct,prose, -r 2, --kv int8 --expert-cache 9500) ===
+  A1 (base): conv=328.9 tok/s (8.10 ms/win, 123.4 passes/s), struct=716.5 tok/s (10.41 ms/win, 96.1 passes/s), prose=271.3 tok/s (7.50 ms/win, 133.4 passes/s)
+  B1 (cand): conv=331.6 tok/s (8.13 ms/win, 123.0 passes/s), struct=715.9 tok/s (10.41 ms/win, 96.1 passes/s), prose=272.4 tok/s (7.52 ms/win, 133.0 passes/s)
+  B2 (cand): conv=329.1 tok/s (8.08 ms/win, 123.8 passes/s), struct=709.5 tok/s (10.46 ms/win, 95.6 passes/s), prose=268.5 tok/s (7.52 ms/win, 133.0 passes/s)
+  A2 (base): conv=356.5 tok/s (8.11 ms/win, 123.3 passes/s), struct=710.7 tok/s (10.48 ms/win, 95.4 passes/s), prose=269.4 tok/s (7.55 ms/win, 132.5 passes/s)
+
+ALL PR #2509 GPU CHECKS COMPLETE

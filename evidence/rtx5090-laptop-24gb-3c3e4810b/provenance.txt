@@ -1,0 +1,12 @@
+BASE=16917ab4852388d97dd2fe8da85284fef3a2c7f4
+CAND=3c3e4810b7eecaaed6ebbd0452b00b67516d30e2
+DATE_UTC=2026-12-14T03:24:23Z
+name, driver_version, power.limit [W], power.default_limit [W], power.max_limit [W], memory.total [MiB]
+NVIDIA GeForce RTX 5090 Laptop GPU, 610.57.04, [N/A], 95.00 W, 175.00 W, 24463 MiB
+Cuda compilation tools, release 13.3, V13.3.73
+Build cuda_13.3.r13.3/compiler.38244171_0
+713ac2fbcf8e6a97d252fa55feba7a2c21fd347e4c315ddcbc547cddcd8f646c  /data/basalt_qwen4_nvfp4/Qwen4-35B-A3B-NVFP4.basalt
+cde5267a0c3fd290f5aba46123c0245be6cd55e784f6eceabcfcb5f3b153995e  /data/basalt_engine/pr-issue-2337-20261212/base-src/bin/basalt
+1b221362b089af1b48b006acaabfe0aadb1de2583f69eb3bde4cb20fa917bf7e  /data/basalt_engine/pr-issue-2337-20261212/src/bin/basalt
+376014b71ebf430b1c9bf01db7178048844e745544fa9fe51ac7001b9c03720b  /data/basalt_engine/pr-issue-2337-20261212/base-src/bin/basalt-bench
+8b3c619bf0329a61d8e526eaf92b9d8eb0d8d2831bc2faf6178a4275b8a713ca  /data/basalt_engine/pr-issue-2337-20261212/src/bin/basalt-bench
