@@ -1,0 +1,366 @@
+12-14 15:21:00 basalt: system: Linux, CUDA driver 13.3 / runtime 13.3
+12-14 15:21:00 basalt: gpus: RTX 5090 Laptop GPU (nvidia-smi 0)
+12-14 15:21:00 basalt: gpu stack limit: 880 bytes a thread
+12-14 15:21:00 basalt generate: VRAM reserve: 544 MiB (the model's default)
+12-14 15:21:00 basalt generate: experts NVFP4/NVFP4, layers 0-39: decode device-planned tail + grouped kernels, prefill MMQ, CPU tier dot
+12-14 15:21:01 basalt generate: PCIe probe: 28.7 GB/s host->device (best of 28.7 28.7 28.7 28.7 | 28.7 28.7 28.7 28.7 | 28.7 28.7 28.7 28.7 | 28.7 28.7 28.7 28.7 | 28.7 28.7 28.7 28.7 | 28.7 28.7 28.7 28.7 | 28.7 28.7 28.7 28.7 | 28.7 28.7 28.7 28.7 | 28.7 28.7 28.7 28.7 | 28.7 28.7 28.7 28.7 | 28.7 28.7 28.7 28.7 | 28.7 28.7 28.7 28.7 | 28.7 28.7 28.7 28.7 | 28.7 28.7 28.7 28.7 | 28.7 28.7 28.7 28.7 | 28.7 28.7 28.7 28.7) -> pcie_frac 0.55 (default 0.55)
+12-14 15:21:01 basalt generate: prompt chunks stream every expert from 4096 tokens on (28.7 GB/s link)
+12-14 15:21:01 basalt generate: warning: this CPU has no AVX-512: the expert kernels run on AVX-2 (multi-token for the i-quant gate/up rows)
+12-14 15:21:01 basalt load: planning
+12-14 15:21:01 basalt generate: /data/basalt_qwen4_nvfp4/Qwen4-35B-A3B-NVFP4.basalt experts (largest blob 1.77 MB), token embedding Q8_0 in mapped host memory (515 MiB, 0.1 s), its first 8192 rows in VRAM (17.0 MiB)
+12-14 15:21:01 basalt generate: profile /data/basalt_engine/review-dec14/prefix/data/profiles/qwen4exp-40x256.prof: 10240 ranked pairs, built for 10240 slots
+12-14 15:21:01 basalt generate: 124 MiB of weights from /data/basalt_qwen4_nvfp4/Qwen4-35B-A3B-NVFP4.basalt laid out in 0.0 s (252 tensors skipped: served from the source tensors)
+12-14 15:21:01 basalt generate: 0 native projection matrices, 0.00 MiB of weights, in 0.0 s
+12-14 15:21:01 basalt generate: dense_i8: 1355 MiB of int8 projections
+12-14 15:21:01 basalt generate: the SSD is kept awake while rows are read: one page of the table after 40 ms without a read, until 60 s after the last request 
+12-14 15:21:01 basalt generate: PLE on, table 160003584 rows of /data/basalt_qwen4_nvfp4/Qwen4-35B-A3B-NVFP4.basalt
+12-14 15:21:01 basalt generate: slots: slot 0 on CUDA0 is the solo session (0.07 GiB)
+12-14 15:21:01 basalt generate: slots: slot 1 on CUDA0 holds 8192 tokens (0.06 GiB)
+12-14 15:21:01 basalt generate: slots: slot 2 on CUDA0 holds 8192 tokens (0.06 GiB)
+12-14 15:21:01 basalt generate: slots: slot 3 on CUDA0 holds 8192 tokens (0.06 GiB)
+12-14 15:21:01 basalt generate: slots: slot 4 on CUDA0 holds 8192 tokens (0.06 GiB)
+12-14 15:21:01 basalt generate: slots: slot 5 on CUDA0 holds 8192 tokens (0.06 GiB)
+12-14 15:21:01 basalt generate: slots: 6 slot sessions on CUDA0 (0.31 GiB in all); 21.27 GiB free
+12-14 15:21:01 basalt load: kv slot cuda0 120712704 8192
+12-14 15:21:01 basalt load: kv slot cuda0 0 8192
+12-14 15:21:01 basalt load: kv slot cuda0 0 8192
+12-14 15:21:01 basalt load: kv slot cuda0 0 8192
+12-14 15:21:01 basalt load: kv slot cuda0 0 8192
+12-14 15:21:01 basalt load: kv slot cuda0 0 8192
+12-14 15:21:01 basalt generate: 6 slots: 0.06 GiB of KV cache and state per slot (8192 tokens), 0.37 GiB in all; the slots beyond the solo one take 0.31 GiB of VRAM on CUDA0 that the expert cache would otherwise hold
+12-14 15:21:02 basalt dflash2: selector rows of 40282 listed tokens on the device, the whole codebooks in 242.5 MiB of pinned host memory
+12-14 15:21:02 basalt dflash2: lane 0: 48 tap rows, 15.7 MiB on the device
+12-14 15:21:02 basalt dflash2: lane 1: 2048 tap rows, 220.0 MiB on the device
+12-14 15:21:02 basalt generate: native head: int8 rows (bit planes), 509552640 bytes, in 0.0 s
+12-14 15:21:02 basalt generate: GPU 0: NVIDIA GeForce RTX 5090 Laptop GPU, compute capability 12.0
+12-14 15:21:02 basalt generate: experts via mmap (--mmap-experts)
+12-14 15:21:02 basalt generate: elastic KV: 4096 cells backed per session, the other 0.28 GiB of KV are the expert cache's last 171 slots until a request needs them
+12-14 15:21:02 basalt generate: expert cache 5500 slots, 9.07 GiB of VRAM; policy is
+12-14 15:21:02 basalt generate: the GPU computes the experts in the cache; it rounds differently from the CPU,
+12-14 15:21:02                  so a reply can differ slightly from a run without the cache (same quality).
+12-14 15:21:02                  PROFILE, ranked by routing frequency, no eviction.
+12-14 15:21:02 basalt generate: pre-filled 5500 of 5500 slots from the profile (9732 MB, read in the start's pass; slot 0 verified after it)
+12-14 15:21:02 basalt generate: R4 hit path ON - resident experts are computed on the GPU
+12-14 15:21:02 basalt generate: session is up (engine 0.7.3)
+12-14 15:21:02 basalt generate: token graph hit path: 5500 resident experts, decided on the device
+12-14 15:21:02 basalt generate: hybrid CPU detected (8 P-cores / 8 threads, 16 E-cores), pool workers: 23, affinity: auto
+12-14 15:21:02 basalt generate: 23 expert-pool workers + the host thread
+12-14 15:21:02 basalt generate: RAM floor 5.3 GiB (0.0 file cache) of 52.5 GiB free, 0.0 GiB experts on SSD, RAM copy target 7.8 GiB
+12-14 15:21:02 basalt: FileExpertSource: RAM budget 27.97 GiB: 4740 of the 7.83 GiB of experts the GPU cache does not hold, by profile rank; the rest are read from the files
+12-14 15:21:02 basalt: FileExpertSource: allocating 7.83 GiB page-locked cache complement
+12-14 15:21:02 basalt load: total 21061623808
+12-14 15:21:02 basalt load: weights 0 21061623808
+12-14 15:21:02 basalt load: share cuda0 0 12133906368
+12-14 15:21:02 basalt load: share ram 0 8927717440
+12-14 15:21:02 basalt load: stages cuda0, ram
+12-14 15:21:02 basalt load: into cuda0
+12-14 15:21:02 basalt load: weights 218910976 21061623808
+12-14 15:21:02 basalt load: share cuda0 51138816 12133906368
+12-14 15:21:02 basalt load: weights 439090688 21061623808
+12-14 15:21:02 basalt load: share cuda0 69991936 12133906368
+12-14 15:21:02 basalt load: weights 650226432 21061623808
+12-14 15:21:02 basalt load: share cuda0 109882112 12133906368
+12-14 15:21:02 basalt load: weights 862138368 21061623808
+12-14 15:21:02 basalt load: share cuda0 321794048 12133906368
+12-14 15:21:02 basalt load: weights 1074672640 21061623808
+12-14 15:21:02 basalt load: share cuda0 534328320 12133906368
+12-14 15:21:02 basalt load: weights 1293697024 21061623808
+12-14 15:21:02 basalt load: share cuda0 753352704 12133906368
+12-14 15:21:02 basalt load: weights 1511440896 21061623808
+12-14 15:21:02 basalt load: share cuda0 971096576 12133906368
+12-14 15:21:02 basalt load: weights 1728144384 21061623808
+12-14 15:21:02 basalt load: share cuda0 1187800064 12133906368
+12-14 15:21:02 basalt load: weights 1939139072 21061623808
+12-14 15:21:02 basalt load: share cuda0 1398794752 12133906368
+12-14 15:21:02 basalt load: weights 2156068352 21061623808
+12-14 15:21:02 basalt load: share cuda0 1615724032 12133906368
+12-14 15:21:02 basalt load: weights 2370570240 21061623808
+12-14 15:21:02 basalt load: share cuda0 1830225920 12133906368
+12-14 15:21:02 basalt load: weights 2583508992 21061623808
+12-14 15:21:02 basalt load: share cuda0 2043164672 12133906368
+12-14 15:21:02 basalt load: weights 2801612800 21061623808
+12-14 15:21:02 basalt load: share cuda0 2261268480 12133906368
+12-14 15:21:02 basalt load: weights 3012846208 21061623808
+12-14 15:21:02 basalt load: share cuda0 2472501888 12133906368
+12-14 15:21:02 basalt load: weights 3225184768 21061623808
+12-14 15:21:02 basalt load: share cuda0 2684840448 12133906368
+12-14 15:21:02 basalt load: weights 3437523328 21061623808
+12-14 15:21:02 basalt load: share cuda0 2897179008 12133906368
+12-14 15:21:02 basalt load: weights 3649861888 21061623808
+12-14 15:21:02 basalt load: share cuda0 3109517568 12133906368
+12-14 15:21:02 basalt load: weights 3862200448 21061623808
+12-14 15:21:02 basalt load: share cuda0 3321856128 12133906368
+12-14 15:21:02 basalt load: weights 4074539008 21061623808
+12-14 15:21:02 basalt load: share cuda0 3534194688 12133906368
+12-14 15:21:02 basalt load: weights 4286877568 21061623808
+12-14 15:21:02 basalt load: share cuda0 3746533248 12133906368
+12-14 15:21:02 basalt load: weights 4499216128 21061623808
+12-14 15:21:02 basalt load: share cuda0 3958871808 12133906368
+12-14 15:21:02 basalt load: weights 4711554688 21061623808
+12-14 15:21:02 basalt load: share cuda0 4171210368 12133906368
+12-14 15:21:02 basalt load: weights 4923893248 21061623808
+12-14 15:21:02 basalt load: share cuda0 4383548928 12133906368
+12-14 15:21:02 basalt load: weights 5136231808 21061623808
+12-14 15:21:02 basalt load: share cuda0 4595887488 12133906368
+12-14 15:21:02 basalt load: weights 5348570368 21061623808
+12-14 15:21:02 basalt load: share cuda0 4808226048 12133906368
+12-14 15:21:02 basalt load: weights 5560908928 21061623808
+12-14 15:21:02 basalt load: share cuda0 5020564608 12133906368
+12-14 15:21:02 basalt load: weights 5773247488 21061623808
+12-14 15:21:02 basalt load: share cuda0 5232903168 12133906368
+12-14 15:21:02 basalt load: weights 5985586048 21061623808
+12-14 15:21:02 basalt load: share cuda0 5445241728 12133906368
+12-14 15:21:02 basalt load: weights 6197924608 21061623808
+12-14 15:21:02 basalt load: share cuda0 5657580288 12133906368
+12-14 15:21:02 basalt load: weights 6410263168 21061623808
+12-14 15:21:02 basalt load: share cuda0 5869918848 12133906368
+12-14 15:21:02 basalt load: weights 6622601728 21061623808
+12-14 15:21:02 basalt load: share cuda0 6082257408 12133906368
+12-14 15:21:02 basalt load: weights 6834940288 21061623808
+12-14 15:21:02 basalt load: share cuda0 6294595968 12133906368
+12-14 15:21:02 basalt load: weights 7047278848 21061623808
+12-14 15:21:02 basalt load: share cuda0 6506934528 12133906368
+12-14 15:21:02 basalt load: weights 7259617408 21061623808
+12-14 15:21:02 basalt load: share cuda0 6719273088 12133906368
+12-14 15:21:02 basalt load: weights 7471955968 21061623808
+12-14 15:21:02 basalt load: share cuda0 6931611648 12133906368
+12-14 15:21:02 basalt load: weights 7684294528 21061623808
+12-14 15:21:02 basalt load: share cuda0 7143950208 12133906368
+12-14 15:21:03 basalt load: weights 7896633088 21061623808
+12-14 15:21:03 basalt load: share cuda0 7356288768 12133906368
+12-14 15:21:03 basalt load: weights 8108971648 21061623808
+12-14 15:21:03 basalt load: share cuda0 7568627328 12133906368
+12-14 15:21:03 basalt load: weights 8321310208 21061623808
+12-14 15:21:03 basalt load: share cuda0 7780965888 12133906368
+12-14 15:21:03 basalt load: weights 8533648768 21061623808
+12-14 15:21:03 basalt load: share cuda0 7993304448 12133906368
+12-14 15:21:03 basalt load: weights 8745987328 21061623808
+12-14 15:21:03 basalt load: share cuda0 8205643008 12133906368
+12-14 15:21:03 basalt load: weights 8958325888 21061623808
+12-14 15:21:03 basalt load: share cuda0 8417981568 12133906368
+12-14 15:21:03 basalt load: weights 9170664448 21061623808
+12-14 15:21:03 basalt load: share cuda0 8630320128 12133906368
+12-14 15:21:03 basalt load: weights 9383003008 21061623808
+12-14 15:21:03 basalt load: share cuda0 8842658688 12133906368
+12-14 15:21:03 basalt load: weights 9595341568 21061623808
+12-14 15:21:03 basalt load: share cuda0 9054997248 12133906368
+12-14 15:21:03 basalt load: weights 9807680128 21061623808
+12-14 15:21:03 basalt load: share cuda0 9267335808 12133906368
+12-14 15:21:03 basalt load: weights 10020018688 21061623808
+12-14 15:21:03 basalt load: share cuda0 9479674368 12133906368
+12-14 15:21:03 basalt load: weights 10232357248 21061623808
+12-14 15:21:03 basalt load: share cuda0 9692012928 12133906368
+12-14 15:21:03 basalt load: weights 10444695808 21061623808
+12-14 15:21:03 basalt load: share cuda0 9904351488 12133906368
+12-14 15:21:03 basalt load: weights 10657034368 21061623808
+12-14 15:21:03 basalt load: share cuda0 10116690048 12133906368
+12-14 15:21:03 basalt load: weights 10869372928 21061623808
+12-14 15:21:03 basalt load: share cuda0 10329028608 12133906368
+12-14 15:21:03 basalt load: weights 11081711488 21061623808
+12-14 15:21:03 basalt load: share cuda0 10541367168 12133906368
+12-14 15:21:03 basalt load: weights 11294050048 21061623808
+12-14 15:21:03 basalt load: share cuda0 10753705728 12133906368
+12-14 15:21:03 basalt load: weights 11506388608 21061623808
+12-14 15:21:03 basalt load: share cuda0 10966044288 12133906368
+12-14 15:21:03 basalt load: weights 11718727168 21061623808
+12-14 15:21:03 basalt load: share cuda0 11178382848 12133906368
+12-14 15:21:03 basalt load: weights 11931065728 21061623808
+12-14 15:21:03 basalt load: share cuda0 11390721408 12133906368
+12-14 15:21:03 basalt load: weights 12143404288 21061623808
+12-14 15:21:03 basalt load: share cuda0 11603059968 12133906368
+12-14 15:21:03 basalt load: weights 12355742848 21061623808
+12-14 15:21:03 basalt load: share cuda0 11815398528 12133906368
+12-14 15:21:03 basalt load: weights 12568081408 21061623808
+12-14 15:21:03 basalt load: share cuda0 12027737088 12133906368
+12-14 15:21:03 basalt load: share cuda0 12133906368 12133906368
+12-14 15:21:03 basalt load: into ram
+12-14 15:21:03 basalt loader: the cards' share is read (11.30 GiB in 1.2 s); RAM next
+12-14 15:21:03 basalt load: weights 12780419968 21061623808
+12-14 15:21:03 basalt load: share ram 646513600 8927717440
+12-14 15:21:03 basalt load: weights 12992758528 21061623808
+12-14 15:21:03 basalt load: share ram 858852160 8927717440
+12-14 15:21:03 basalt load: weights 13205097088 21061623808
+12-14 15:21:03 basalt load: share ram 1071190720 8927717440
+12-14 15:21:03 basalt load: weights 13417435648 21061623808
+12-14 15:21:03 basalt load: share ram 1283529280 8927717440
+12-14 15:21:03 basalt load: weights 13629774208 21061623808
+12-14 15:21:03 basalt load: share ram 1495867840 8927717440
+12-14 15:21:03 basalt load: weights 13842112768 21061623808
+12-14 15:21:03 basalt load: share ram 1708206400 8927717440
+12-14 15:21:03 basalt load: weights 14054451328 21061623808
+12-14 15:21:03 basalt load: share ram 1920544960 8927717440
+12-14 15:21:03 basalt load: weights 14266789888 21061623808
+12-14 15:21:03 basalt load: share ram 2132883520 8927717440
+12-14 15:21:03 basalt load: weights 14479128448 21061623808
+12-14 15:21:03 basalt load: share ram 2345222080 8927717440
+12-14 15:21:03 basalt load: weights 14691467008 21061623808
+12-14 15:21:03 basalt load: share ram 2557560640 8927717440
+12-14 15:21:03 basalt load: weights 14903805568 21061623808
+12-14 15:21:03 basalt load: share ram 2769899200 8927717440
+12-14 15:21:03 basalt load: weights 15116144128 21061623808
+12-14 15:21:03 basalt load: share ram 2982237760 8927717440
+12-14 15:21:03 basalt load: weights 15328482688 21061623808
+12-14 15:21:03 basalt load: share ram 3194576320 8927717440
+12-14 15:21:03 basalt load: weights 15540821248 21061623808
+12-14 15:21:03 basalt load: share ram 3406914880 8927717440
+12-14 15:21:03 basalt load: weights 15753159808 21061623808
+12-14 15:21:03 basalt load: share ram 3619253440 8927717440
+12-14 15:21:03 basalt load: weights 15965498368 21061623808
+12-14 15:21:03 basalt load: share ram 3831592000 8927717440
+12-14 15:21:03 basalt load: weights 16177836928 21061623808
+12-14 15:21:03 basalt load: share ram 4043930560 8927717440
+12-14 15:21:03 basalt load: weights 16390175488 21061623808
+12-14 15:21:03 basalt load: share ram 4256269120 8927717440
+12-14 15:21:03 basalt load: weights 16602514048 21061623808
+12-14 15:21:03 basalt load: share ram 4468607680 8927717440
+12-14 15:21:03 basalt load: weights 16814852608 21061623808
+12-14 15:21:03 basalt load: share ram 4680946240 8927717440
+12-14 15:21:03 basalt load: weights 17027191168 21061623808
+12-14 15:21:03 basalt load: share ram 4893284800 8927717440
+12-14 15:21:03 basalt load: weights 17239529728 21061623808
+12-14 15:21:03 basalt load: share ram 5105623360 8927717440
+12-14 15:21:03 basalt load: weights 17451868288 21061623808
+12-14 15:21:03 basalt load: share ram 5317961920 8927717440
+12-14 15:21:03 basalt load: weights 17664206848 21061623808
+12-14 15:21:03 basalt load: share ram 5530300480 8927717440
+12-14 15:21:03 basalt load: weights 17876545408 21061623808
+12-14 15:21:03 basalt load: share ram 5742639040 8927717440
+12-14 15:21:03 basalt load: weights 18088883968 21061623808
+12-14 15:21:03 basalt load: share ram 5954977600 8927717440
+12-14 15:21:04 basalt load: weights 18301222528 21061623808
+12-14 15:21:04 basalt load: share ram 6167316160 8927717440
+12-14 15:21:04 basalt load: weights 18513561088 21061623808
+12-14 15:21:04 basalt load: share ram 6379654720 8927717440
+12-14 15:21:04 basalt load: weights 18725899648 21061623808
+12-14 15:21:04 basalt load: share ram 6591993280 8927717440
+12-14 15:21:04 basalt load: weights 18938238208 21061623808
+12-14 15:21:04 basalt load: share ram 6804331840 8927717440
+12-14 15:21:04 basalt load: weights 19150576768 21061623808
+12-14 15:21:04 basalt load: share ram 7016670400 8927717440
+12-14 15:21:04 basalt load: weights 19362915328 21061623808
+12-14 15:21:04 basalt load: share ram 7229008960 8927717440
+12-14 15:21:04 basalt load: weights 19575253888 21061623808
+12-14 15:21:04 basalt load: share ram 7441347520 8927717440
+12-14 15:21:04 basalt load: weights 19787592448 21061623808
+12-14 15:21:04 basalt load: share ram 7653686080 8927717440
+12-14 15:21:04 basalt load: weights 19999931008 21061623808
+12-14 15:21:04 basalt load: share ram 7866024640 8927717440
+12-14 15:21:04 basalt load: weights 20212269568 21061623808
+12-14 15:21:04 basalt load: share ram 8078363200 8927717440
+12-14 15:21:04 basalt load: weights 20424608128 21061623808
+12-14 15:21:04 basalt load: share ram 8290701760 8927717440
+12-14 15:21:04 basalt load: weights 20636946688 21061623808
+12-14 15:21:04 basalt load: share ram 8503040320 8927717440
+12-14 15:21:04 basalt load: weights 20849285248 21061623808
+12-14 15:21:04 basalt load: share ram 8715378880 8927717440
+12-14 15:21:04 basalt load: share ram 8927717440 8927717440
+12-14 15:21:04 basalt load: weights 21061623808 21061623808
+12-14 15:21:04 basalt: FileExpertSource: cache complement: allocation 0.0 s, registration 0.1 s, 8.39 GB read in the start's pass (unbuffered)
+12-14 15:21:04 basalt: FileExpertSource: mapped pinned cache complement ready: resident 7.83 GiB, pinned 7.83 GiB in 2 s; page-locked and mapped
+12-14 15:21:04 basalt generate: resident RAM mode: 7.83 GiB of experts in RAM (page-locked), 5500 in the GPU cache; adaptive swaps off
+12-14 15:21:04 basalt generate: prompt path lends at most 85% of the cache (46% of the expert bytes pinned)
+12-14 15:21:04 basalt serve: prompt chunk auto: 8192 tokens, a 256-slot ring
+12-14 15:21:04 basalt serve: the prompt path borrows 952 CUDA0 cache slots (1.57 GiB)
+12-14 15:21:04 basalt hc: CUDA0: the hyper-connection read runs as staged (the norm per token and stream, the down projection's activations staged ahead by cp.async); checked bit for bit against the plain read on this card
+12-14 15:21:04 basalt verify: side branches at stream priority -5
+12-14 15:21:04 basalt verify: the MoE tail planned on the device
+12-14 15:21:04 basalt verify: the CPU pool warms its likeliest next-layer expert between doorbells
+12-14 15:21:04 basalt verify: window up to 48 tokens, 282.4 MiB of device buffers
+12-14 15:21:04 basalt dflash2: draft head over 40282 listed tokens and 1024 context rows
+12-14 15:21:04 basalt verify: batch windows of up to 6 sequences (layers [0, 40))
+12-14 15:21:04 basalt generate: experts live in VRAM 9.1 GiB (54%), peer GPU 0.0 GiB (0%), RAM 7.8 GiB (46%), file (SSD) 0.0 GiB (0%); 16.9 GiB in all
+12-14 15:21:04 basalt serve: RAM 44.44 GiB free
+12-14 15:21:04 basalt verify: captured the 1-token window (upload no error, sync no error), 327 programmatic dependent launches
+12-14 15:21:04 basalt verify: captured the 2-token window (upload no error, sync no error), 327 programmatic dependent launches
+12-14 15:21:04 basalt verify: captured the 3-token window (upload no error, sync no error), 327 programmatic dependent launches
+12-14 15:21:04 basalt verify: captured the 4-token window (upload no error, sync no error), 327 programmatic dependent launches
+12-14 15:21:04 basalt verify: captured the 5-token window (upload no error, sync no error), 327 programmatic dependent launches
+12-14 15:21:04 basalt verify: captured the 6-token window (upload no error, sync no error), 327 programmatic dependent launches
+12-14 15:21:04 basalt verify: captured the 7-token window (upload no error, sync no error), 327 programmatic dependent launches
+12-14 15:21:04 basalt verify: captured the 8-token window (upload no error, sync no error), 327 programmatic dependent launches
+12-14 15:21:04 basalt load: weights 21061623808 21061623808
+12-14 15:21:04 basalt verify: captured the 1-token window (upload no error, sync no error), 327 programmatic dependent launches
+12-14 15:21:04 basalt verify: captured the 2-token window (upload no error, sync no error), 327 programmatic dependent launches
+12-14 15:21:04 basalt verify: captured the 3-token window (upload no error, sync no error), 327 programmatic dependent launches
+12-14 15:21:04 basalt verify: captured the 4-token window (upload no error, sync no error), 327 programmatic dependent launches
+12-14 15:21:04 basalt verify: captured the 5-token window (upload no error, sync no error), 327 programmatic dependent launches
+12-14 15:21:04 basalt verify: captured the 6-token window (upload no error, sync no error), 327 programmatic dependent launches
+12-14 15:21:04 basalt verify: captured the 7-token window (upload no error, sync no error), 327 programmatic dependent launches
+12-14 15:21:04 basalt verify: captured the 8-token window (upload no error, sync no error), 327 programmatic dependent launches
+12-14 15:21:04 basalt serve: elastic KV: 8192 cells backed (+48 MiB), the expert cache 5500 -> 5500 slots, in 0.2 ms
+12-14 15:21:04 basalt batch: a read keeps its buffers in 1.57 GiB of memory of its own and lends no cache slot
+12-14 15:21:04 basalt: i8 gemm: CUDA0 (L2 64 MB) raster 4 token tiles a group
+12-14 15:21:04 basalt: prompt experts on the fused flat NVFP4 kernels (GPU-grouped)
+12-14 15:21:05 basalt serve: elastic KV: 8192 -> 4096 cells backed, the expert cache 5500 -> 5500 slots, in 3.2 ms
+12-14 15:21:05 basalt serve: elastic KV: 8192 cells backed (+48 MiB), the expert cache 5500 -> 5500 slots, in 1.3 ms
+12-14 15:21:05 basalt batch: a read keeps its buffers in 1.25 GiB of memory of its own and lends no cache slot
+12-14 15:21:05 basalt serve: elastic KV: 8192 -> 4096 cells backed, the expert cache 5500 -> 5500 slots, in 3.3 ms
+12-14 15:21:05 basalt serve: prompt path warmed by two internal prompts of 8190 and 4353 tokens (both read) in 1.0 s
+12-14 15:21:05 basalt serve: checkpoint pool: 30 checkpoints of 63.2 MiB and one for a save, 1958 MiB page-locked
+12-14 15:21:05 basalt serve: elastic KV: about 49152 cells fit in the 6 sessions (49152 at full context) before the expert cache reaches the 314 slots a prompt chunk needs
+12-14 15:21:05 basalt serve: 10857 MiB of VRAM free with everything loaded
+12-14 15:21:05 basalt serve: elastic KV: 8192 cells backed (+48 MiB), the expert cache 5500 -> 5500 slots, in 0.2 ms
+12-14 15:21:05 basalt batch: a read keeps its buffers in 1.44 GiB of memory of its own and lends no cache slot
+12-14 15:21:06 basalt batch: slot 0 takes 6630 tokens (copied in 0.8 ms)
+12-14 15:21:06 basalt serve: prompt 6630 tokens = 0 reused + 6630 read in 521 ms (12720.1 tok/s), 48 generated in 255 ms (188.3 tok/s), drafts accepted 33 of 40, 1 checkpoints
+12-14 15:21:06 basalt serve: decode expert cache hit rate: 63.9% (12677 hits / 19840 lookups)
+12-14 15:21:06 basalt dflash2: session 1's ring set: 10.3 MiB on the device
+12-14 15:21:06 basalt serve: elastic KV: 6756 cells backed (+144 MiB), the expert cache 5500 -> 5500 slots, in 0.5 ms
+12-14 15:21:06 basalt batch: a read keeps its buffers in 1.44 GiB of memory of its own and lends no cache slot
+12-14 15:21:07 basalt batch: slot 1 takes 6629 tokens (copied in 0.4 ms)
+12-14 15:21:07 basalt verify: captured the 1-token window (upload no error, sync no error), 327 programmatic dependent launches
+12-14 15:21:07 basalt verify: captured the 2-token window (upload no error, sync no error), 327 programmatic dependent launches
+12-14 15:21:07 basalt verify: captured the 3-token window (upload no error, sync no error), 327 programmatic dependent launches
+12-14 15:21:07 basalt verify: captured the 4-token window (upload no error, sync no error), 327 programmatic dependent launches
+12-14 15:21:07 basalt verify: captured the 5-token window (upload no error, sync no error), 327 programmatic dependent launches
+12-14 15:21:07 basalt verify: captured the 6-token window (upload no error, sync no error), 327 programmatic dependent launches
+12-14 15:21:07 basalt verify: captured the 7-token window (upload no error, sync no error), 327 programmatic dependent launches
+12-14 15:21:07 basalt verify: captured the 8-token window (upload no error, sync no error), 327 programmatic dependent launches
+12-14 15:21:07 basalt: expert pool: 23 active workers (measured 15: 13.453 ms/GB, 23: 12.095 ms/GB)
+12-14 15:21:07 basalt serve: elastic KV: 8192 cells backed (+16 MiB), the expert cache 5500 -> 5500 slots, in 0.4 ms
+12-14 15:21:07 basalt serve: prompt 6630 tokens = 0 reused + 6630 read in 367 ms (18070.9 tok/s), 48 generated in 232 ms (207.0 tok/s), drafts accepted 34 of 41, 1 checkpoints
+12-14 15:21:07 basalt serve: decode expert cache hit rate: 66.4% (12543 hits / 18880 lookups)
+12-14 15:21:07 basalt dflash2: session 2's ring set: 10.3 MiB on the device
+12-14 15:21:07 basalt serve: elastic KV: 6756 cells backed (+144 MiB), the expert cache 5500 -> 5500 slots, in 0.5 ms
+12-14 15:21:07 basalt batch: a read keeps its buffers in 1.44 GiB of memory of its own and lends no cache slot
+12-14 15:21:07 basalt batch: slot 2 takes 6629 tokens (copied in 1.1 ms)
+12-14 15:21:07 basalt verify: captured the 1-token window (upload no error, sync no error), 327 programmatic dependent launches
+12-14 15:21:07 basalt verify: captured the 2-token window (upload no error, sync no error), 327 programmatic dependent launches
+12-14 15:21:07 basalt verify: captured the 3-token window (upload no error, sync no error), 327 programmatic dependent launches
+12-14 15:21:07 basalt verify: captured the 4-token window (upload no error, sync no error), 327 programmatic dependent launches
+12-14 15:21:07 basalt verify: captured the 5-token window (upload no error, sync no error), 327 programmatic dependent launches
+12-14 15:21:07 basalt verify: captured the 6-token window (upload no error, sync no error), 327 programmatic dependent launches
+12-14 15:21:07 basalt verify: captured the 7-token window (upload no error, sync no error), 327 programmatic dependent launches
+12-14 15:21:07 basalt verify: captured the 8-token window (upload no error, sync no error), 327 programmatic dependent launches
+12-14 15:21:07 basalt serve: elastic KV: 8192 cells backed (+16 MiB), the expert cache 5500 -> 5500 slots, in 0.5 ms
+12-14 15:21:07 basalt serve: prompt 6630 tokens = 0 reused + 6630 read in 370 ms (17919.4 tok/s), 48 generated in 194 ms (247.0 tok/s), drafts accepted 36 of 42, 1 checkpoints
+12-14 15:21:07 basalt serve: decode expert cache hit rate: 67.1% (12021 hits / 17920 lookups)
+12-14 15:21:07 basalt dflash2: session 3's ring set: 10.3 MiB on the device
+12-14 15:21:07 basalt serve: elastic KV: 6756 cells backed (+144 MiB), the expert cache 5500 -> 5500 slots, in 0.5 ms
+12-14 15:21:07 basalt batch: a read keeps its buffers in 1.44 GiB of memory of its own and lends no cache slot
+12-14 15:21:08 basalt batch: slot 3 takes 6629 tokens (copied in 1.0 ms)
+12-14 15:21:08 basalt verify: captured the 1-token window (upload no error, sync no error), 327 programmatic dependent launches
+12-14 15:21:08 basalt verify: captured the 2-token window (upload no error, sync no error), 327 programmatic dependent launches
+12-14 15:21:08 basalt verify: captured the 3-token window (upload no error, sync no error), 327 programmatic dependent launches
+12-14 15:21:08 basalt verify: captured the 4-token window (upload no error, sync no error), 327 programmatic dependent launches
+12-14 15:21:08 basalt verify: captured the 5-token window (upload no error, sync no error), 327 programmatic dependent launches
+12-14 15:21:08 basalt verify: captured the 6-token window (upload no error, sync no error), 327 programmatic dependent launches
+12-14 15:21:08 basalt verify: captured the 7-token window (upload no error, sync no error), 327 programmatic dependent launches
+12-14 15:21:08 basalt verify: captured the 8-token window (upload no error, sync no error), 327 programmatic dependent launches
+12-14 15:21:08 basalt serve: elastic KV: 8192 cells backed (+16 MiB), the expert cache 5500 -> 5500 slots, in 0.4 ms
+12-14 15:21:08 basalt serve: prompt 6630 tokens = 0 reused + 6630 read in 369 ms (17990.4 tok/s), 48 generated in 274 ms (174.9 tok/s), drafts accepted 31 of 38, 1 checkpoints
+12-14 15:21:08 basalt serve: decode expert cache hit rate: 61.9% (11683 hits / 18880 lookups)
+12-14 15:21:08 basalt dflash2: session 4's ring set: 10.3 MiB on the device
+12-14 15:21:08 basalt serve: elastic KV: 6756 cells backed (+144 MiB), the expert cache 5500 -> 5500 slots, in 0.5 ms
+12-14 15:21:08 basalt batch: a read keeps its buffers in 1.44 GiB of memory of its own and lends no cache slot
+12-14 15:21:08 basalt batch: slot 4 takes 6629 tokens (copied in 1.0 ms)
+12-14 15:21:09 basalt serve: elastic KV: 8192 cells backed (+16 MiB), the expert cache 5500 -> 5500 slots, in 0.6 ms
+12-14 15:21:09 basalt serve: prompt 6630 tokens = 0 reused + 6630 read in 367 ms (18054.5 tok/s), 48 generated in 262 ms (183.5 tok/s), drafts accepted 29 of 40, 1 checkpoints
+12-14 15:21:09 basalt serve: decode expert cache hit rate: 61.7% (12644 hits / 20480 lookups)
+12-14 15:21:09 basalt dflash2: session 5's ring set: 10.3 MiB on the device
+12-14 15:21:09 basalt serve: elastic KV: 6756 cells backed (+144 MiB), the expert cache 5500 -> 5500 slots, in 0.6 ms
+12-14 15:21:09 basalt batch: a read keeps its buffers in 1.44 GiB of memory of its own and lends no cache slot
+12-14 15:21:09 basalt batch: slot 5 takes 6629 tokens (copied in 1.0 ms)
+12-14 15:21:09 basalt serve: elastic KV: 8192 cells backed (+16 MiB), the expert cache 5500 -> 5500 slots, in 0.5 ms
+12-14 15:21:09 basalt serve: prompt 6630 tokens = 0 reused + 6630 read in 371 ms (17849.5 tok/s), 48 generated in 158 ms (303.1 tok/s), drafts accepted 35 of 36, 1 checkpoints
+12-14 15:21:09 basalt serve: decode expert cache hit rate: 65.0% (10188 hits / 15680 lookups)

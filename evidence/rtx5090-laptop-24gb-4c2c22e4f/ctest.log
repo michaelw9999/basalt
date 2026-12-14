@@ -1,0 +1,337 @@
+Test project <build>
+        Start 110: convert_tests
+        Start 336: pool_stress
+        Start 297: stq_pair1_parity
+        Start 338: pool_native_test
+  1/164 Test #336: pool_stress ..........................   Passed   21.07 sec
+        Start 296: exl3_cpu_parity
+  2/164 Test #338: pool_native_test .....................   Passed   21.70 sec
+        Start  35: pdl_order
+  3/164 Test #297: stq_pair1_parity .....................   Passed   25.50 sec
+        Start 320: native_expert_parity_q8k_quant
+  4/164 Test  #35: pdl_order ............................   Passed    9.35 sec
+        Start  52: conversation_store_test
+  5/164 Test #320: native_expert_parity_q8k_quant .......   Passed    7.08 sec
+        Start 190: platform_memory_test
+  6/164 Test #296: exl3_cpu_parity ......................   Passed   11.64 sec
+        Start 295: iq1s_parity_cpu
+  7/164 Test #295: iq1s_parity_cpu ......................   Passed    3.22 sec
+        Start  33: qsa_two_pass_test
+  8/164 Test  #52: conversation_store_test ..............   Passed    4.88 sec
+        Start 334: mxfp8_cpu_rows_test
+  9/164 Test #190: platform_memory_test .................   Passed    3.94 sec
+        Start 241: loader_test
+ 10/164 Test #241: loader_test ..........................   Passed    0.48 sec
+        Start 327: ple_gather_pool_test
+ 11/164 Test  #33: qsa_two_pass_test ....................   Passed    1.68 sec
+        Start 329: exl3_ngram_parity
+ 12/164 Test #334: mxfp8_cpu_rows_test ..................   Passed    1.72 sec
+        Start 102: community_row_fix_test
+ 13/164 Test #327: ple_gather_pool_test .................   Passed    1.42 sec
+        Start 339: inkling2_native_expert_cpu_parity
+ 14/164 Test #329: exl3_ngram_parity ....................   Passed    1.45 sec
+        Start 326: ple_bf16_parity
+ 15/164 Test #102: community_row_fix_test ...............   Passed    1.47 sec
+        Start  71: doctor_missing_model_test
+ 16/164 Test  #71: doctor_missing_model_test ............   Passed    0.20 sec
+        Start 105: flag_table_test
+ 17/164 Test #339: inkling2_native_expert_cpu_parity ....   Passed    0.93 sec
+        Start 337: pool_shared_test
+ 18/164 Test #326: ple_bf16_parity ......................   Passed    0.92 sec
+        Start 340: iq_avx2_test
+ 19/164 Test #337: pool_shared_test .....................   Passed    0.93 sec
+        Start 321: native_expert_parity_mxfp4
+ 20/164 Test #105: flag_table_test ......................   Passed    1.04 sec
+        Start  34: model_layering
+ 21/164 Test #340: iq_avx2_test .........................   Passed    0.71 sec
+        Start  72: doctor_missing_model_line_test
+ 22/164 Test #321: native_expert_parity_mxfp4 ...........   Passed    0.57 sec
+        Start 257: kernels_header_tests
+ 23/164 Test  #72: doctor_missing_model_line_test .......   Passed    0.17 sec
+        Start 201: platform_exec_interrupt_test
+ 24/164 Test  #34: model_layering .......................   Passed    0.53 sec
+        Start   2: qwen4exp_tier_rank_test
+ 25/164 Test   #2: qwen4exp_tier_rank_test ..............   Passed    0.26 sec
+        Start 332: nvfp4_cpu_rows_test
+ 26/164 Test #201: platform_exec_interrupt_test .........   Passed    0.34 sec
+        Start 343: direct_file_async_test
+ 27/164 Test #343: direct_file_async_test ...............   Passed    0.02 sec
+        Start 335: kq_cpu_rows_test
+ 28/164 Test #257: kernels_header_tests .................   Passed    0.47 sec
+        Start 198: platform_process_pipe_test
+ 29/164 Test #332: nvfp4_cpu_rows_test ..................   Passed    0.27 sec
+        Start  69: qwen4exp_kernel_stack
+ 30/164 Test #335: kq_cpu_rows_test .....................   Passed    0.26 sec
+        Start 111: migration_tests
+ 31/164 Test #198: platform_process_pipe_test ...........   Passed    0.25 sec
+        Start  41: file_expert_source_test
+ 32/164 Test  #41: file_expert_source_test ..............   Passed    0.02 sec
+        Start 214: trace_recorder_test
+ 33/164 Test  #69: qwen4exp_kernel_stack ................   Passed    0.29 sec
+        Start 208: file_reads_test
+ 34/164 Test #111: migration_tests ......................   Passed    0.25 sec
+        Start 328: ple_q5_1_parity
+ 35/164 Test #214: trace_recorder_test ..................   Passed    0.18 sec
+        Start  74: runpath_cublas_test
+ 36/164 Test #208: file_reads_test ......................   Passed    0.07 sec
+        Start  81: ffmpeg_load_test
+ 37/164 Test  #74: runpath_cublas_test ..................   Passed    0.09 sec
+        Start 316: native_expert_parity_cpu_q2_K_q8_0
+ 38/164 Test  #81: ffmpeg_load_test .....................   Passed    0.13 sec
+        Start 240: pinned_shared_test
+ 39/164 Test #328: ple_q5_1_parity ......................   Passed    0.18 sec
+        Start 229: pipe_gate_test
+ 40/164 Test #240: pinned_shared_test ...................   Passed    0.02 sec
+        Start 315: native_expert_parity_cpu_q6_K_q8_0
+ 41/164 Test #316: native_expert_parity_cpu_q2_K_q8_0 ...   Passed    0.15 sec
+        Start 108: iq_parity_fixtures
+ 42/164 Test #229: pipe_gate_test .......................   Passed    0.12 sec
+        Start 317: native_expert_parity_cpu_q3_K_q8_0
+ 43/164 Test #315: native_expert_parity_cpu_q6_K_q8_0 ...   Passed    0.13 sec
+        Start 107: trace_ring_flag_test
+ 44/164 Test #108: iq_parity_fixtures ...................   Passed    0.09 sec
+        Start 103: program_import_test
+ 45/164 Test #317: native_expert_parity_cpu_q3_K_q8_0 ...   Passed    0.09 sec
+        Start 333: mxfp4_cpu_rows_test
+ 46/164 Test #107: trace_ring_flag_test .................   Passed    0.07 sec
+        Start 211: trace_ring_test
+ 47/164 Test #103: program_import_test ..................   Passed    0.06 sec
+        Start  47: core_header_tests
+ 48/164 Test #333: mxfp4_cpu_rows_test ..................   Passed    0.06 sec
+        Start  53: conversation_transfer_test
+ 49/164 Test #211: trace_ring_test ......................   Passed    0.07 sec
+ 50/164 Test  #47: core_header_tests ....................   Passed    0.06 sec
+        Start 106: gap_warnings_flag_test
+        Start  56: model_file_test
+ 51/164 Test  #53: conversation_transfer_test ...........   Passed    0.04 sec
+        Start 238: grammar_tests
+ 52/164 Test #106: gap_warnings_flag_test ...............   Passed    0.06 sec
+        Start  82: video_test
+ 53/164 Test  #56: model_file_test ......................   Passed    0.07 sec
+        Start 104: protocol_test
+ 54/164 Test #238: grammar_tests ........................   Passed    0.05 sec
+        Start 249: ple_reader_ram_test
+ 55/164 Test  #82: video_test ...........................   Passed    0.03 sec
+        Start 205: serving_prompt_protocol_test
+ 56/164 Test #104: protocol_test ........................   Passed    0.03 sec
+        Start 204: serving_session_test
+ 57/164 Test #249: ple_reader_ram_test ..................   Passed    0.03 sec
+        Start  51: conversation_validation_test
+ 58/164 Test #205: serving_prompt_protocol_test .........   Passed    0.05 sec
+        Start 203: engine_session_test
+ 59/164 Test  #51: conversation_validation_test .........   Passed    0.03 sec
+        Start  78: vision_gemm_cpu_test
+ 60/164 Test  #78: vision_gemm_cpu_test .................   Passed    0.02 sec
+        Start 219: gpu_select_test
+ 61/164 Test #204: serving_session_test .................   Passed    0.08 sec
+        Start 255: spec_tests
+ 62/164 Test #203: engine_session_test ..................   Passed    0.05 sec
+        Start 213: window_clock_test
+ 63/164 Test #255: spec_tests ...........................   Passed    0.02 sec
+        Start 226: chunk_plan_test
+ 64/164 Test #213: window_clock_test ....................   Passed    0.02 sec
+        Start 207: tier_policy_test
+ 65/164 Test #219: gpu_select_test ......................   Passed    0.03 sec
+        Start 230: reply_rows_test
+ 66/164 Test #207: tier_policy_test .....................   Passed    0.00 sec
+        Start  77: vision_resize_test
+ 67/164 Test #226: chunk_plan_test ......................   Passed    0.02 sec
+        Start 331: pool_affinity_test
+ 68/164 Test  #77: vision_resize_test ...................   Passed    0.01 sec
+        Start 286: nvfp4_format_test
+ 69/164 Test #230: reply_rows_test ......................   Passed    0.02 sec
+        Start 341: iq1_avx2_test
+ 70/164 Test #331: pool_affinity_test ...................   Passed    0.02 sec
+        Start  36: logit_bias_test
+ 71/164 Test #286: nvfp4_format_test ....................   Passed    0.01 sec
+        Start 217: pool_floor_room_test
+ 72/164 Test #341: iq1_avx2_test ........................   Passed    0.01 sec
+        Start  73: runpath_readelf_test
+ 73/164 Test  #36: logit_bias_test ......................   Passed    0.01 sec
+        Start  67: version_flag_test
+ 74/164 Test  #73: runpath_readelf_test .................   Passed    0.01 sec
+        Start 228: loan_moves_test
+ 75/164 Test #217: pool_floor_room_test .................   Passed    0.01 sec
+        Start  68: list_flags_test
+ 76/164 Test  #67: version_flag_test ....................   Passed    0.00 sec
+        Start  75: tokenizer_test
+ 77/164 Test #228: loan_moves_test ......................   Passed    0.00 sec
+        Start  65: flag_rules_test
+ 78/164 Test  #68: list_flags_test ......................   Passed    0.00 sec
+        Start 256: program_header_tests
+ 79/164 Test  #65: flag_rules_test ......................   Passed    0.00 sec
+        Start  60: expert_dispatch_test
+ 80/164 Test  #75: tokenizer_test .......................   Passed    0.00 sec
+        Start 248: shipped_profiles_test
+ 81/164 Test #256: program_header_tests .................   Passed    0.00 sec
+        Start  17: mtp_plan_bytes_test
+ 82/164 Test #248: shipped_profiles_test ................   Passed    0.01 sec
+        Start 192: path_utf8_test
+ 83/164 Test  #60: expert_dispatch_test .................   Passed    0.01 sec
+        Start 195: platform_cpu_test
+ 84/164 Test  #17: mtp_plan_bytes_test ..................   Passed    0.01 sec
+        Start 197: platform_region_test
+ 85/164 Test #192: path_utf8_test .......................   Passed    0.00 sec
+        Start  66: vram_reserve_test
+ 86/164 Test #195: platform_cpu_test ....................   Passed    0.00 sec
+        Start  46: expert_layout_test
+ 87/164 Test  #66: vram_reserve_test ....................   Passed    0.00 sec
+ 88/164 Test #197: platform_region_test .................   Passed    0.00 sec
+        Start  45: layout_check_test
+        Start  31: peer_take_test
+ 89/164 Test  #31: peer_take_test .......................   Passed    0.00 sec
+        Start 199: platform_system_test
+ 90/164 Test  #45: layout_check_test ....................   Passed    0.00 sec
+        Start  48: conversation_memory_test
+ 91/164 Test #199: platform_system_test .................   Passed    0.00 sec
+        Start 196: platform_compiler_test
+ 92/164 Test  #46: expert_layout_test ...................   Passed    0.01 sec
+        Start  70: doctor_test
+ 93/164 Test  #48: conversation_memory_test .............   Passed    0.00 sec
+        Start  76: vision_preprocess_test
+ 94/164 Test  #70: doctor_test ..........................   Passed    0.00 sec
+        Start 233: decode_gaps_test
+ 95/164 Test #196: platform_compiler_test ...............   Passed    0.00 sec
+        Start 193: mapped_file_test
+ 96/164 Test  #76: vision_preprocess_test ...............   Passed    0.00 sec
+        Start 200: platform_file_write_test
+ 97/164 Test #233: decode_gaps_test .....................   Passed    0.00 sec
+        Start  37: batch_rows_test
+ 98/164 Test #193: mapped_file_test .....................   Passed    0.00 sec
+        Start  23: gguf_split_test
+ 99/164 Test #200: platform_file_write_test .............   Passed    0.00 sec
+100/164 Test  #37: batch_rows_test ......................   Passed    0.00 sec
+        Start  22: gguf_reader_test
+        Start 242: load_progress_tests
+101/164 Test  #22: gguf_reader_test .....................   Passed    0.00 sec
+        Start  44: expert_profile_save_test
+102/164 Test #242: load_progress_tests ..................   Passed    0.00 sec
+103/164 Test  #23: gguf_split_test ......................   Passed    0.00 sec
+        Start 271: prefill_pinned_copy_test
+        Start 212: last_look_test
+104/164 Test #271: prefill_pinned_copy_test .............   Passed    0.00 sec
+        Start   3: qwen4exp_verify_table_puts_test
+105/164 Test  #44: expert_profile_save_test .............   Passed    0.00 sec
+        Start 221: quality_suite_test
+106/164 Test #212: last_look_test .......................   Passed    0.00 sec
+        Start 237: auto_plan_test
+107/164 Test   #3: qwen4exp_verify_table_puts_test ......   Passed    0.00 sec
+        Start  12: qwen4exp_dense_i8_test
+108/164 Test #221: quality_suite_test ...................   Passed    0.00 sec
+        Start   5: qwen4exp_reading_claims_test
+109/164 Test  #12: qwen4exp_dense_i8_test ...............   Passed    0.00 sec
+        Start  13: qwen4exp_dflash2_checks_test
+110/164 Test   #5: qwen4exp_reading_claims_test .........   Passed    0.00 sec
+        Start 330: cpu_quota_test
+111/164 Test #237: auto_plan_test .......................   Passed    0.00 sec
+        Start  32: share_rates_test
+112/164 Test  #13: qwen4exp_dflash2_checks_test .........   Passed    0.00 sec
+        Start 210: exact_slots_test
+113/164 Test #330: cpu_quota_test .......................   Passed    0.00 sec
+114/164 Test  #32: share_rates_test .....................   Passed    0.00 sec
+        Start 234: logprobs_test
+        Start 220: ppl_gate_test
+115/164 Test #210: exact_slots_test .....................   Passed    0.00 sec
+        Start 206: log_test
+116/164 Test #234: logprobs_test ........................   Passed    0.00 sec
+        Start  25: batch_check_test
+117/164 Test #206: log_test .............................   Passed    0.00 sec
+        Start 231: console_stats_test
+118/164 Test #220: ppl_gate_test ........................   Passed    0.00 sec
+        Start 245: kv_pool_test
+119/164 Test  #25: batch_check_test .....................   Passed    0.00 sec
+        Start 194: mapped_file_large_test
+120/164 Test #231: console_stats_test ...................   Passed    0.00 sec
+        Start  83: mrope_positions_test
+121/164 Test #245: kv_pool_test .........................   Passed    0.00 sec
+        Start 215: trace_reply_test
+122/164 Test #194: mapped_file_large_test ...............   Passed    0.00 sec
+123/164 Test  #83: mrope_positions_test .................   Passed    0.00 sec
+        Start 272: prefill_ple_warm_test
+        Start 100: community_row_test
+124/164 Test #215: trace_reply_test .....................   Passed    0.00 sec
+        Start 235: protocol_lines_test
+125/164 Test #272: prefill_ple_warm_test ................   Passed    0.00 sec
+        Start  24: adapter_registry_test
+126/164 Test #100: community_row_test ...................   Passed    0.00 sec
+        Start 202: load_summary_test
+127/164 Test #235: protocol_lines_test ..................   Passed    0.00 sec
+        Start 246: kv_reservoir_test
+128/164 Test #202: load_summary_test ....................   Passed    0.00 sec
+        Start 239: script_guard_test
+129/164 Test  #24: adapter_registry_test ................   Passed    0.00 sec
+        Start 224: gpu_check_test
+130/164 Test #246: kv_reservoir_test ....................   Passed    0.00 sec
+        Start   1: qwen4exp_peer_deal_test
+131/164 Test #224: gpu_check_test .......................   Passed    0.00 sec
+        Start  84: ffmpeg_abi_test
+132/164 Test #239: script_guard_test ....................   Passed    0.00 sec
+        Start 232: card_kv_test
+133/164 Test   #1: qwen4exp_peer_deal_test ..............   Passed    0.00 sec
+        Start 218: sleep_order_test
+134/164 Test  #84: ffmpeg_abi_test ......................   Passed    0.00 sec
+        Start   4: qwen4exp_slot_read_test
+135/164 Test #232: card_kv_test .........................   Passed    0.00 sec
+        Start   6: qwen4exp_prefill_tap_slot_test
+136/164 Test #218: sleep_order_test .....................   Passed    0.00 sec
+        Start 247: kv_floor_test
+137/164 Test   #4: qwen4exp_slot_read_test ..............   Passed    0.00 sec
+        Start   9: qwen4exp_window_rows_test
+138/164 Test   #6: qwen4exp_prefill_tap_slot_test .......   Passed    0.00 sec
+        Start  16: qwen4exp_pin_plan_test
+139/164 Test #247: kv_floor_test ........................   Passed    0.00 sec
+140/164 Test   #9: qwen4exp_window_rows_test ............   Passed    0.00 sec
+        Start  10: qwen4exp_split_budget_test
+        Start  18: mtp_store_span_test
+141/164 Test  #16: qwen4exp_pin_plan_test ...............   Passed    0.00 sec
+        Start 223: stage_tuner_test
+142/164 Test  #10: qwen4exp_split_budget_test ...........   Passed    0.00 sec
+        Start  11: qwen4exp_meta_test
+143/164 Test #223: stage_tuner_test .....................   Passed    0.00 sec
+        Start  27: batch_window_test
+144/164 Test  #11: qwen4exp_meta_test ...................   Passed    0.00 sec
+        Start 216: admission_floor_test
+145/164 Test  #27: batch_window_test ....................   Passed    0.00 sec
+        Start  99: model_registry_test
+146/164 Test #216: admission_floor_test .................   Passed    0.00 sec
+        Start  14: qwen4exp_dflash2_proposal_test
+147/164 Test  #99: model_registry_test ..................   Passed    0.00 sec
+        Start   8: qwen4exp_kv_batch_test
+148/164 Test  #14: qwen4exp_dflash2_proposal_test .......   Passed    0.00 sec
+        Start 227: image_loan_test
+149/164 Test   #8: qwen4exp_kv_batch_test ...............   Passed    0.00 sec
+        Start  20: qwen4exp_phase_sampler_test
+150/164 Test #227: image_loan_test ......................   Passed    0.00 sec
+        Start 191: gpu_mem_info_test
+151/164 Test  #20: qwen4exp_phase_sampler_test ..........   Passed    0.00 sec
+        Start   7: qwen4exp_kv_line_test
+152/164 Test #191: gpu_mem_info_test ....................   Passed    0.00 sec
+        Start 222: multi_gpu_test
+153/164 Test   #7: qwen4exp_kv_line_test ................   Passed    0.00 sec
+        Start 225: memory_plan_test
+154/164 Test #222: multi_gpu_test .......................   Passed    0.00 sec
+        Start  26: session_copy_check_test
+155/164 Test #225: memory_plan_test .....................   Passed    0.00 sec
+        Start  15: qwen4exp_late_sizes_test
+156/164 Test  #26: session_copy_check_test ..............   Passed    0.00 sec
+        Start  21: head_split_plan_test
+157/164 Test  #21: head_split_plan_test .................   Passed    0.00 sec
+        Start 236: slot_meets_test
+158/164 Test  #18: mtp_store_span_test ..................   Passed    0.02 sec
+159/164 Test #236: slot_meets_test ......................   Passed    0.01 sec
+160/164 Test  #15: qwen4exp_late_sizes_test .............   Passed    0.03 sec
+161/164 Test #110: convert_tests ........................   Passed   48.98 sec
+        Start 250: ple_reader_concurrency_test
+162/164 Test #250: ple_reader_concurrency_test ..........   Passed   11.30 sec
+        Start 251: split_pipe_teardown_order_test
+163/164 Test #251: split_pipe_teardown_order_test .......   Passed    0.03 sec
+        Start 252: park_prompt_drain_order_test
+164/164 Test #252: park_prompt_drain_order_test .........   Passed    0.00 sec
+
+100% tests passed out of 164
+
+Label Time Summary:
+avx2    =   2.32 sec*proc (5 tests)
+cpu     = 221.88 sec*proc (164 tests)
+
+Total Test time (real) =  60.33 sec

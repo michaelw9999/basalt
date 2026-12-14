@@ -1,0 +1,15 @@
+A=fe04077d9f327b0eef73e5a0eb9266876a6c1eb2
+B=4c2c22e4f92218661db3039f32e054c081922977
+Release, Linux x86-64, BASALT_MODELS=qwen4exp, CUDA_ARCHITECTURES=120
+CPU: Intel Core Ultra 9 285K, CUDA_VISIBLE_DEVICES="" ctest --test-dir <build> -L cpu -LE avx512 -j4 --output-on-failure
+GPU: NVIDIA GeForce RTX 5090 Laptop GPU 24 GB; CUDA 13.3.73. Native builds from git archive of A and B. No adapter or loop overrides.
+NVIDIA_TF32_OVERRIDE=0 GGML_CUDA_FORCE_CUBLAS_COMPUTE_32F=1
+Python: python -m pytest serve/tests (CPU suite). The 33 prefix-coalescing cases are included in the total.
+Scan: nine standalone Release serving_session_test runs. Six held 1,048,576-token prompts including the leader. Time is inside the test around shared_prompt_cuts only, including the uncontended lock. Not end-to-end prefill.
+713ac2fbcf8e6a97d252fa55feba7a2c21fd347e4c315ddcbc547cddcd8f646c  /data/basalt_qwen4_nvfp4/Qwen4-35B-A3B-NVFP4.basalt
+f54cafdd93774134ed21a9ece99025082a7aa542f71a2e1463f3af460e9c21db  base/bin/basalt
+5c954c4a8ab89feba4b73ded2b8a96c0990fc45192eeb2d9886866dc8042e6b0  base/bin/basalt-bench
+8de65b231f263c2d5f3c9855229e6cd958146f454e1b271216ec13815d807815  prefix/bin/basalt
+A and B are native engines from the revisions above. The Python driver is from B.
+python tools/greedy_identity.py A B --model Qwen4-35B-A3B-NVFP4.basalt --tokens 300 -- --gpu 0 --kv int8 --spec 5 --expert-cache 5500 --adapt-swaps 0 --peer-adapt-swaps 0 --resident-experts
+Sequential regression (same pinned tier; separate cold cache roots, conversation-cache-disk-mib 0, default spec): ProcessEngine, max-running 6, max-context 8192. Temperature 0, seed 7, limit 48 output tokens, top 5 logprobs. Shared head: 6500 draws with Python random.Random(7).choice from the pack tokenizer/vocab.json keys in order with leading space marker and 3-8 ASCII letters after it. Tail i: ' Branch' + str(i) plus 128 draws with random.Random(1000+i), i=0..5. Result compares full generated token sequences; logprob delta compares pick and ranked values.

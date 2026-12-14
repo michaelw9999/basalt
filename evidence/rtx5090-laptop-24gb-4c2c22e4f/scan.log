@@ -1,0 +1,18 @@
+shared_prompt_cuts: 6 held x 1048576 tokens in 6.103 ms
+serving_session_test: 597 checks passed
+shared_prompt_cuts: 6 held x 1048576 tokens in 5.480 ms
+serving_session_test: 597 checks passed
+shared_prompt_cuts: 6 held x 1048576 tokens in 5.367 ms
+serving_session_test: 597 checks passed
+shared_prompt_cuts: 6 held x 1048576 tokens in 6.168 ms
+serving_session_test: 597 checks passed
+shared_prompt_cuts: 6 held x 1048576 tokens in 5.718 ms
+serving_session_test: 597 checks passed
+shared_prompt_cuts: 6 held x 1048576 tokens in 5.341 ms
+serving_session_test: 597 checks passed
+shared_prompt_cuts: 6 held x 1048576 tokens in 5.737 ms
+serving_session_test: 597 checks passed
+shared_prompt_cuts: 6 held x 1048576 tokens in 5.379 ms
+serving_session_test: 597 checks passed
+shared_prompt_cuts: 6 held x 1048576 tokens in 5.585 ms
+serving_session_test: 597 checks passed
