@@ -1,0 +1,22 @@
+[server] legend   pp=prompt read  tg=generation  c=cached  acc=drafts accepted  dl=tokens per window  hit=expert cache  pcie=routed experts over PCIe
+[server] ready    http://127.0.0.1:<port>/v1  openai+anthropic  stats http://127.0.0.1:<port>/
+[server] qwen4-35b-a3b-nvfp4  kv=int8 ctx=32768 expert-cache=5500 adapt-swaps=0 peer-adapt-swaps=0 resident-experts disk-cache=0MiB short-read=0 max-running=6 spec=8 temp=1.0 top_p=0.95 top_k=20
+[server] engine log: <local path omitted>
+[server] warning: this CPU has no AVX-512: the expert kernels run on AVX-2 (multi-token for the i-quant gate/up rows)
+[server] planning weight allocation
+[server] auto     ram-experts=14.3GB pool-affinity=auto pool=23
+[server] ram      floor 5.3 GiB (0.0 file cache) of 52.7 GiB free, 0.0 GiB experts on SSD, RAM copy target 7.8 GiB
+[server] placed   cuda0 11.3GiB 1.2s
+[server] placed   ram 8.3GiB 2.0s
+[server] loaded   19.6GiB 6.7s  cuda0=11.3GiB ram=8.3GiB
+[server] kv       0.1/2.6GiB cuda0 elastic slots=6 ceiling=196608
+[server] slots    slots 6 × up to 32768 ctx, others queue
+[server] weights  loaded, ctx=32768 images=off
+[server] s2 done  pp=29630/29501c 0.1s  tg=48 75.6t/s acc=95% dl=3.4  ttft=3.0s  end=length  hit=64.3%  pcie=0.0%
+[server] s2 done  pp=29630/29501c 0.1s  tg=48 58.1t/s acc=98% dl=3.2  ttft=3.0s  end=length  hit=64.5%  pcie=0.0%
+[server] s2 done  pp=29630/29501c 0.1s  tg=48 64.0t/s acc=94% dl=3.2  ttft=3.0s  end=length  hit=64.5%  pcie=0.0%
+[server] s2 done  pp=29630/29501c 0.1s  tg=48 75.4t/s acc=92% dl=3.0  ttft=3.0s  end=length  hit=64.6%  pcie=0.0%
+[server] s2 done  pp=29630/29501c 0.1s  tg=48 85.5t/s acc=95% dl=3.0  ttft=3.0s  end=length  hit=64.6%  pcie=0.0%
+[server] s1 done  pp=29630/0c 2.6s 11522t/s  tg=48 49.2t/s acc=89% dl=2.5  ttft=2.6s  end=length  hit=64.7%  pcie=0.0%
+[server] stopping (Ctrl+C again to force)
+[server] stopped

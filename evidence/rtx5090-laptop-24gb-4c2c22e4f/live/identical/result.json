@@ -1,0 +1,225 @@
+{
+  "identical_all_4_arms": true,
+  "runs": {
+    "A1": {
+      "limit_before": "175.00 W",
+      "limit_after": "175.00 W",
+      "wall_s": 11.6887,
+      "texts": [
+        " woken wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena w",
+        " woken wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena w",
+        " woken wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena w",
+        " woken wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena w",
+        " woken wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena w",
+        " woken wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena w"
+      ],
+      "usages": [
+        {
+          "prompt_tokens": 29630,
+          "completion_tokens": 48,
+          "total_tokens": 29678
+        },
+        {
+          "prompt_tokens": 29630,
+          "completion_tokens": 48,
+          "total_tokens": 29678
+        },
+        {
+          "prompt_tokens": 29630,
+          "completion_tokens": 48,
+          "total_tokens": 29678
+        },
+        {
+          "prompt_tokens": 29630,
+          "completion_tokens": 48,
+          "total_tokens": 29678
+        },
+        {
+          "prompt_tokens": 29630,
+          "completion_tokens": 48,
+          "total_tokens": 29678
+        },
+        {
+          "prompt_tokens": 29630,
+          "completion_tokens": 48,
+          "total_tokens": 29678
+        }
+      ],
+      "reused_0_lines": [
+        "[server] s1 done  pp=29630/0c 2.5s 11803t/s  tg=48 107.2t/s acc=95% dl=3.4  ttft=2.5s  end=length  hit=64.7%  pcie=0.0%"
+      ],
+      "reused_nonzero_lines": [
+        "[server] s6 done  pp=29630/29629c 0.0s  tg=48 104.0t/s acc=92% dl=3.2  ttft=2.7s  end=length  hit=65.3%  pcie=0.0%",
+        "[server] s4 done  pp=29630/29629c 0.0s  tg=48 97.3t/s acc=88% dl=3.2  ttft=2.7s  end=length  hit=65.3%  pcie=0.0%",
+        "[server] s2 done  pp=29630/29629c 0.0s  tg=48 91.4t/s acc=86% dl=3.2  ttft=2.7s  end=length  hit=65.3%  pcie=0.0%",
+        "[server] s5 done  pp=29630/29629c 0.0s  tg=48 100.5t/s acc=92% dl=3.2  ttft=2.7s  end=length  hit=65.3%  pcie=0.0%",
+        "[server] s3 done  pp=29630/29629c 0.0s  tg=48 94.1t/s acc=88% dl=3.2  ttft=2.7s  end=length  hit=65.3%  pcie=0.0%"
+      ]
+    },
+    "B1": {
+      "limit_before": "175.00 W",
+      "limit_after": "175.00 W",
+      "wall_s": 11.6315,
+      "texts": [
+        " woken wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena w",
+        " woken wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena w",
+        " woken wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena w",
+        " woken wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena w",
+        " woken wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena w",
+        " woken wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena w"
+      ],
+      "usages": [
+        {
+          "prompt_tokens": 29630,
+          "completion_tokens": 48,
+          "total_tokens": 29678
+        },
+        {
+          "prompt_tokens": 29630,
+          "completion_tokens": 48,
+          "total_tokens": 29678
+        },
+        {
+          "prompt_tokens": 29630,
+          "completion_tokens": 48,
+          "total_tokens": 29678
+        },
+        {
+          "prompt_tokens": 29630,
+          "completion_tokens": 48,
+          "total_tokens": 29678
+        },
+        {
+          "prompt_tokens": 29630,
+          "completion_tokens": 48,
+          "total_tokens": 29678
+        },
+        {
+          "prompt_tokens": 29630,
+          "completion_tokens": 48,
+          "total_tokens": 29678
+        }
+      ],
+      "reused_0_lines": [
+        "[server] s1 done  pp=29630/0c 2.5s 11892t/s  tg=48 107.5t/s acc=95% dl=3.4  ttft=2.5s  end=length  hit=64.7%  pcie=0.0%"
+      ],
+      "reused_nonzero_lines": [
+        "[server] s3 done  pp=29630/29629c 0.0s  tg=48 94.6t/s acc=88% dl=3.2  ttft=2.6s  end=length  hit=65.3%  pcie=0.0%",
+        "[server] s2 done  pp=29630/29629c 0.0s  tg=48 91.9t/s acc=86% dl=3.2  ttft=2.6s  end=length  hit=65.3%  pcie=0.0%",
+        "[server] s4 done  pp=29630/29629c 0.0s  tg=48 97.6t/s acc=88% dl=3.2  ttft=2.6s  end=length  hit=65.3%  pcie=0.0%",
+        "[server] s6 done  pp=29630/29629c 0.0s  tg=48 103.9t/s acc=92% dl=3.2  ttft=2.6s  end=length  hit=65.3%  pcie=0.0%",
+        "[server] s5 done  pp=29630/29629c 0.0s  tg=48 100.7t/s acc=92% dl=3.2  ttft=2.6s  end=length  hit=65.3%  pcie=0.0%"
+      ]
+    },
+    "B2": {
+      "limit_before": "175.00 W",
+      "limit_after": "175.00 W",
+      "wall_s": 11.6419,
+      "texts": [
+        " woken wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena w",
+        " woken wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena w",
+        " woken wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena w",
+        " woken wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena w",
+        " woken wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena w",
+        " woken wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena w"
+      ],
+      "usages": [
+        {
+          "prompt_tokens": 29630,
+          "completion_tokens": 48,
+          "total_tokens": 29678
+        },
+        {
+          "prompt_tokens": 29630,
+          "completion_tokens": 48,
+          "total_tokens": 29678
+        },
+        {
+          "prompt_tokens": 29630,
+          "completion_tokens": 48,
+          "total_tokens": 29678
+        },
+        {
+          "prompt_tokens": 29630,
+          "completion_tokens": 48,
+          "total_tokens": 29678
+        },
+        {
+          "prompt_tokens": 29630,
+          "completion_tokens": 48,
+          "total_tokens": 29678
+        },
+        {
+          "prompt_tokens": 29630,
+          "completion_tokens": 48,
+          "total_tokens": 29678
+        }
+      ],
+      "reused_0_lines": [
+        "[server] s1 done  pp=29630/0c 2.5s 12079t/s  tg=48 104.7t/s acc=95% dl=3.4  ttft=2.5s  end=length  hit=64.7%  pcie=0.0%"
+      ],
+      "reused_nonzero_lines": [
+        "[server] s2 done  pp=29630/29629c 0.0s  tg=48 90.3t/s acc=86% dl=3.2  ttft=2.6s  end=length  hit=65.3%  pcie=0.0%",
+        "[server] s3 done  pp=29630/29629c 0.0s  tg=48 93.0t/s acc=88% dl=3.2  ttft=2.6s  end=length  hit=65.3%  pcie=0.0%",
+        "[server] s5 done  pp=29630/29629c 0.0s  tg=48 99.2t/s acc=92% dl=3.2  ttft=2.6s  end=length  hit=65.3%  pcie=0.0%",
+        "[server] s6 done  pp=29630/29629c 0.0s  tg=48 102.4t/s acc=92% dl=3.2  ttft=2.6s  end=length  hit=65.3%  pcie=0.0%",
+        "[server] s4 done  pp=29630/29629c 0.0s  tg=48 95.9t/s acc=88% dl=3.2  ttft=2.6s  end=length  hit=65.3%  pcie=0.0%"
+      ]
+    },
+    "A2": {
+      "limit_before": "175.00 W",
+      "limit_after": "175.00 W",
+      "wall_s": 11.7942,
+      "texts": [
+        " woken wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena w",
+        " woken wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena w",
+        " woken wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena w",
+        " woken wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena w",
+        " woken wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena w",
+        " woken wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena w"
+      ],
+      "usages": [
+        {
+          "prompt_tokens": 29630,
+          "completion_tokens": 48,
+          "total_tokens": 29678
+        },
+        {
+          "prompt_tokens": 29630,
+          "completion_tokens": 48,
+          "total_tokens": 29678
+        },
+        {
+          "prompt_tokens": 29630,
+          "completion_tokens": 48,
+          "total_tokens": 29678
+        },
+        {
+          "prompt_tokens": 29630,
+          "completion_tokens": 48,
+          "total_tokens": 29678
+        },
+        {
+          "prompt_tokens": 29630,
+          "completion_tokens": 48,
+          "total_tokens": 29678
+        },
+        {
+          "prompt_tokens": 29630,
+          "completion_tokens": 48,
+          "total_tokens": 29678
+        }
+      ],
+      "reused_0_lines": [
+        "[server] s1 done  pp=29630/0c 2.4s 12126t/s  tg=48 106.3t/s acc=95% dl=3.4  ttft=2.5s  end=length  hit=64.7%  pcie=0.0%"
+      ],
+      "reused_nonzero_lines": [
+        "[server] s6 done  pp=29630/29629c 0.0s  tg=48 103.0t/s acc=92% dl=3.2  ttft=2.6s  end=length  hit=65.3%  pcie=0.0%",
+        "[server] s3 done  pp=29630/29629c 0.0s  tg=48 93.4t/s acc=88% dl=3.2  ttft=2.6s  end=length  hit=65.3%  pcie=0.0%",
+        "[server] s2 done  pp=29630/29629c 0.0s  tg=48 90.8t/s acc=86% dl=3.2  ttft=2.6s  end=length  hit=65.3%  pcie=0.0%",
+        "[server] s4 done  pp=29630/29629c 0.0s  tg=48 96.6t/s acc=88% dl=3.2  ttft=2.6s  end=length  hit=65.3%  pcie=0.0%",
+        "[server] s5 done  pp=29630/29629c 0.0s  tg=48 99.8t/s acc=92% dl=3.2  ttft=2.6s  end=length  hit=65.3%  pcie=0.0%"
+      ]
+    }
+  }
+}

@@ -1,0 +1,110 @@
+[
+  {
+    "index": 0,
+    "turn_token": 15,
+    "usage": {
+      "prompt_tokens": 29630,
+      "completion_tokens": 48,
+      "total_tokens": 29678
+    },
+    "text": " woken wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena w",
+    "matches": {
+      "burst": [
+        "A1",
+        "B1",
+        "A2"
+      ],
+      "nofold": [
+        "A1",
+        "B1",
+        "B2",
+        "A2"
+      ]
+    }
+  },
+  {
+    "index": 1,
+    "turn_token": 16,
+    "usage": {
+      "prompt_tokens": 29630,
+      "completion_tokens": 48,
+      "total_tokens": 29678
+    },
+    "text": " wobbles ambientes KOMPONENTE KOMPONENTE KOMPONENTE KOMPONENTE KOMPONENTE KOMPONENTE KOMPONENTE KOMPONENTE KOMPONENTE KOMPONENTE KOMPONENT",
+    "matches": {
+      "burst": [],
+      "nofold": [
+        "B1",
+        "B2"
+      ]
+    }
+  },
+  {
+    "index": 2,
+    "turn_token": 17,
+    "usage": {
+      "prompt_tokens": 29630,
+      "completion_tokens": 48,
+      "total_tokens": 29678
+    },
+    "text": " Krop potong Krop dalam wikt wikt wikt wikt wikt wikt wikt wikt wikt wikt wikt wikt wikt wikt wikt wikt wikt wikt wikt wikt wikt",
+    "matches": {
+      "burst": [],
+      "nofold": [
+        "B1",
+        "B2"
+      ]
+    }
+  },
+  {
+    "index": 3,
+    "turn_token": 18,
+    "usage": {
+      "prompt_tokens": 29630,
+      "completion_tokens": 48,
+      "total_tokens": 29678
+    },
+    "text": " Krop potong Krop Krop Krop Krop Krop Krop Krop Krop Krop Krop Krop Krop Krop Krop Krop Krop Krop Krop Krop Krop Krop Krop K",
+    "matches": {
+      "burst": [],
+      "nofold": [
+        "B1",
+        "B2"
+      ]
+    }
+  },
+  {
+    "index": 4,
+    "turn_token": 19,
+    "usage": {
+      "prompt_tokens": 29630,
+      "completion_tokens": 48,
+      "total_tokens": 29678
+    },
+    "text": " Krop Stek pernah potong Krop Krop Krop Krop Krop Krop Krop Krop Krop Krop Krop Krop Krop Krop Krop Krop Krop Krop Krop Krop Krop",
+    "matches": {
+      "burst": [],
+      "nofold": [
+        "B1",
+        "B2"
+      ]
+    }
+  },
+  {
+    "index": 5,
+    "turn_token": 20,
+    "usage": {
+      "prompt_tokens": 29630,
+      "completion_tokens": 48,
+      "total_tokens": 29678
+    },
+    "text": " wri Ste instaaq wri wri wri wri wri wri wri wri wri wri wri wri wri wri wri wri wri wri wri wri wri",
+    "matches": {
+      "burst": [],
+      "nofold": [
+        "B1",
+        "B2"
+      ]
+    }
+  }
+]

@@ -1,0 +1,223 @@
+{
+  "identical_all_4_arms": false,
+  "runs": {
+    "A1": {
+      "limit_before": "175.00 W",
+      "limit_after": "175.00 W",
+      "wall_s": 22.173,
+      "texts": [
+        " woken wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena w",
+        " Krop Stei Krop Stei Krop Stei Krop Stei Krop Stei Krop Stei Krop Stei Krop Stei Krop Stei Krop Stei Krop Stei Krop Stei",
+        " Krop dukungan wra\u017cenie wra\u017cenie wra\u017cenie wra\u017cenie wra\u017cenie wra\u017cenie wra\u017cenie wra\u017cenie wra\u017cenie wra\u017cenie wra\u017cenie w",
+        " Kri Stei Kri Kri Kri Kri Kri Kri Kri Kri Kri Kri Kri Kri Kri Kri Kri Kri Kri Kri Kri Kri Kri Kri",
+        " Krop Stek Krop Stek Krop Stek Krop Stek Krop Stek Krop Stek Krop Stek Krop Stek Krop Stek Krop Stek Krop Stek Krop Stek",
+        " wozu ausge ersetzt Kriegen Kriegen Kriegen Kriegen Kriegen Kriegen Kriegen Kriegen Kriegen Kriegen Kriegen Kriegen Kriegen Kriegen K"
+      ],
+      "usages": [
+        {
+          "prompt_tokens": 29630,
+          "completion_tokens": 48,
+          "total_tokens": 29678
+        },
+        {
+          "prompt_tokens": 29630,
+          "completion_tokens": 48,
+          "total_tokens": 29678
+        },
+        {
+          "prompt_tokens": 29630,
+          "completion_tokens": 48,
+          "total_tokens": 29678
+        },
+        {
+          "prompt_tokens": 29630,
+          "completion_tokens": 48,
+          "total_tokens": 29678
+        },
+        {
+          "prompt_tokens": 29630,
+          "completion_tokens": 48,
+          "total_tokens": 29678
+        },
+        {
+          "prompt_tokens": 29630,
+          "completion_tokens": 48,
+          "total_tokens": 29678
+        }
+      ],
+      "reused_0_lines": [
+        "[server] s1 done  pp=29630/0c 2.5s 11623t/s  tg=48 75.6t/s acc=90% dl=3.7  ttft=2.6s  end=length  hit=65.3%  pcie=0.0%",
+        "[server] s2 done  pp=29630/0c 2.0s 15154t/s  tg=48 71.3t/s acc=82% dl=3.0  ttft=5.1s  end=length  hit=65.8%  pcie=0.0%",
+        "[server] s3 done  pp=29630/0c 2.0s 14777t/s  tg=48 72.2t/s acc=97% dl=2.7  ttft=7.1s  end=length  hit=67.1%  pcie=0.0%",
+        "[server] s4 done  pp=29630/0c 2.0s 14805t/s  tg=48 70.3t/s acc=89% dl=2.8  ttft=9.1s  end=length  hit=62.8%  pcie=0.0%",
+        "[server] s5 done  pp=29630/0c 2.0s 14655t/s  tg=48 70.4t/s acc=76% dl=2.4  ttft=11.1s  end=length  hit=64.7%  pcie=0.0%",
+        "[server] s6 done  pp=29630/0c 2.0s 14643t/s  tg=48 236.5t/s acc=63% dl=3.0  ttft=12.7s  end=length  hit=65.0%  pcie=0.0%"
+      ],
+      "reused_nonzero_lines": []
+    },
+    "B1": {
+      "limit_before": "175.00 W",
+      "limit_after": "175.00 W",
+      "wall_s": 12.6822,
+      "texts": [
+        " woken wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena w",
+        " wokena wcalek wcalek wcalek wcalek wcalek wcalek wcalek wcalek wcalek wcalek wcalek wcalek wcalek wcalek wcalek",
+        " Krop welk wraak wraak wraak wraak wraak wraak wraak wraak wraak wraak wraak wraak wraak wraak wra",
+        " Krop dukungan Krop wra\u017cenie wra\u017cenie wra\u017cenie wra\u017cenie wra\u017cenie wra\u017cenie wra\u017cenie wra\u017cenie wra\u017cenie wra\u017cenie wra\u017c",
+        " Krop Stek woz wart vertreiben Krop woz wart vertreiben woz wart vertreiben woz wart vertreiben woz wart vertreiben woz wart vertreiben woz wart vertreiben woz wart vertreiben woz",
+        " inwards Kri Ste instancia Kri bezeih openn Kri bezeih openn Kri bezeih openn Kri bezeih openn Kri bezeih openn Kri bezeih openn Kri bezeih open"
+      ],
+      "usages": [
+        {
+          "prompt_tokens": 29630,
+          "completion_tokens": 48,
+          "total_tokens": 29678
+        },
+        {
+          "prompt_tokens": 29630,
+          "completion_tokens": 48,
+          "total_tokens": 29678
+        },
+        {
+          "prompt_tokens": 29630,
+          "completion_tokens": 48,
+          "total_tokens": 29678
+        },
+        {
+          "prompt_tokens": 29630,
+          "completion_tokens": 48,
+          "total_tokens": 29678
+        },
+        {
+          "prompt_tokens": 29630,
+          "completion_tokens": 48,
+          "total_tokens": 29678
+        },
+        {
+          "prompt_tokens": 29630,
+          "completion_tokens": 48,
+          "total_tokens": 29678
+        }
+      ],
+      "reused_0_lines": [
+        "[server] s1 done  pp=29630/0c 2.4s 12151t/s  tg=48 50.9t/s acc=95% dl=3.2  ttft=2.7s  end=length  hit=72.6%  pcie=12.3%"
+      ],
+      "reused_nonzero_lines": [
+        "[server] s6 done  pp=29630/29501c 0.0s  tg=48 39.6t/s acc=87% dl=3.0  ttft=3.6s  end=length  hit=63.0%  pcie=0.0%",
+        "[server] s3 done  pp=29630/29501c 0.0s  tg=48 35.8t/s acc=72% dl=2.7  ttft=3.6s  end=length  hit=63.1%  pcie=0.0%",
+        "[server] s2 done  pp=29630/29501c 0.0s  tg=48 35.3t/s acc=79% dl=2.7  ttft=3.6s  end=length  hit=63.1%  pcie=0.0%",
+        "[server] s5 done  pp=29630/29501c 0.0s  tg=48 35.8t/s acc=83% dl=2.5  ttft=3.6s  end=length  hit=63.0%  pcie=0.0%",
+        "[server] s4 done  pp=29630/29501c 0.0s  tg=48 33.1t/s acc=67% dl=2.1  ttft=3.6s  end=length  hit=62.9%  pcie=0.0%"
+      ]
+    },
+    "B2": {
+      "limit_before": "175.00 W",
+      "limit_after": "175.00 W",
+      "wall_s": 13.3651,
+      "texts": [
+        " woken beze wcale woken woken woken woken woken woken woken woken woken woken woken woken woken woken woken woken woken woken woken woken woken w",
+        " woken Kri eigene wokenes Kri eigene wokenes Kri eigene wokenes Kri eigene wokenes Kri eigene wokenes Kri eigene wokenes Kri eigene wokenes Kri eigene w",
+        " Krop Stek Stek Stek Stek Stek Stek Stek Stek Stek Stek Stek Stek Stek Stek Stek Stek Stek Stek Stek Stek Stek Stek Stek",
+        " Krop dukungan Krop Krop Krop Krop Krop Krop Krop Krop Krop Krop Krop Krop Krop Krop Krop Krop Krop Krop Krop Krop Krop Krop K",
+        " Krop welles doorp westerneveningstijdveranderingen\n    12 | \n    13 |     <div class=\"container\">\n    14 |         <div class",
+        " wozu inwards wozu wozu wozu wozu wozu wozu wozu wozu wozu wozu wozu wozu wozu wozu w"
+      ],
+      "usages": [
+        {
+          "prompt_tokens": 29630,
+          "completion_tokens": 48,
+          "total_tokens": 29678
+        },
+        {
+          "prompt_tokens": 29630,
+          "completion_tokens": 48,
+          "total_tokens": 29678
+        },
+        {
+          "prompt_tokens": 29630,
+          "completion_tokens": 48,
+          "total_tokens": 29678
+        },
+        {
+          "prompt_tokens": 29630,
+          "completion_tokens": 48,
+          "total_tokens": 29678
+        },
+        {
+          "prompt_tokens": 29630,
+          "completion_tokens": 48,
+          "total_tokens": 29678
+        },
+        {
+          "prompt_tokens": 29630,
+          "completion_tokens": 48,
+          "total_tokens": 29678
+        }
+      ],
+      "reused_0_lines": [
+        "[server] s1 done  pp=29630/0c 2.4s 12184t/s  tg=48 55.1t/s acc=95% dl=3.7  ttft=2.7s  end=length  hit=72.5%  pcie=12.3%"
+      ],
+      "reused_nonzero_lines": [
+        "[server] s5 done  pp=29630/29501c 0.0s  tg=48 41.0t/s acc=93% dl=3.4  ttft=3.6s  end=length  hit=65.4%  pcie=0.0%",
+        "[server] s2 done  pp=29630/29501c 0.0s  tg=48 38.4t/s acc=93% dl=3.2  ttft=3.6s  end=length  hit=65.5%  pcie=0.0%",
+        "[server] s6 done  pp=29630/29501c 0.0s  tg=48 39.5t/s acc=85% dl=3.0  ttft=3.6s  end=length  hit=65.6%  pcie=0.0%",
+        "[server] s3 done  pp=29630/29501c 0.0s  tg=48 37.4t/s acc=92% dl=2.8  ttft=3.6s  end=length  hit=65.6%  pcie=0.0%",
+        "[server] s4 done  pp=29630/29501c 0.0s  tg=48 30.6t/s acc=28% dl=1.2  ttft=3.6s  end=length  hit=63.1%  pcie=0.0%"
+      ]
+    },
+    "A2": {
+      "limit_before": "159.70 W",
+      "limit_after": "175.00 W",
+      "wall_s": 21.4774,
+      "texts": [
+        " woken wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena w",
+        " Krop Stei Krop Stei Krop Stei Krop Stei Krop Stei Krop Stei Krop Stei Krop Stei Krop Stei Krop Stei Krop Stei Krop Stei",
+        " Krop dukungan wra\u017cenie wra\u017cenie wra\u017cenie wra\u017cenie wra\u017cenie wra\u017cenie wra\u017cenie wra\u017cenie wra\u017cenie wra\u017cenie wra\u017cenie w",
+        " Kri Stei Kri Kri Kri Kri Kri Kri Kri Kri Kri Kri Kri Kri Kri Kri Kri Kri Kri Kri Kri Kri Kri Kri",
+        " Krop Stek Krop Stek Krop Stek Krop Stek Krop Stek Krop Stek Krop Stek Krop Stek Krop Stek Krop Stek Krop Stek Krop Stek",
+        " wozu ausge ersetzt Kriegen Kriegen Kriegen Kriegen Kriegen Kriegen Kriegen Kriegen Kriegen Kriegen Kriegen Kriegen Kriegen Kriegen K"
+      ],
+      "usages": [
+        {
+          "prompt_tokens": 29630,
+          "completion_tokens": 48,
+          "total_tokens": 29678
+        },
+        {
+          "prompt_tokens": 29630,
+          "completion_tokens": 48,
+          "total_tokens": 29678
+        },
+        {
+          "prompt_tokens": 29630,
+          "completion_tokens": 48,
+          "total_tokens": 29678
+        },
+        {
+          "prompt_tokens": 29630,
+          "completion_tokens": 48,
+          "total_tokens": 29678
+        },
+        {
+          "prompt_tokens": 29630,
+          "completion_tokens": 48,
+          "total_tokens": 29678
+        },
+        {
+          "prompt_tokens": 29630,
+          "completion_tokens": 48,
+          "total_tokens": 29678
+        }
+      ],
+      "reused_0_lines": [
+        "[server] s1 done  pp=29630/0c 2.4s 12105t/s  tg=48 72.0t/s acc=85% dl=3.0  ttft=2.5s  end=length  hit=63.1%  pcie=0.0%",
+        "[server] s2 done  pp=29630/0c 2.0s 14846t/s  tg=48 73.0t/s acc=89% dl=3.2  ttft=5.0s  end=length  hit=65.6%  pcie=0.0%",
+        "[server] s3 done  pp=29630/0c 2.0s 14827t/s  tg=48 76.9t/s acc=97% dl=4.0  ttft=7.0s  end=length  hit=67.1%  pcie=0.0%",
+        "[server] s4 done  pp=29630/0c 2.0s 15107t/s  tg=48 73.8t/s acc=95% dl=3.4  ttft=9.0s  end=length  hit=65.2%  pcie=0.0%",
+        "[server] s5 done  pp=29630/0c 2.0s 14895t/s  tg=48 70.8t/s acc=64% dl=2.7  ttft=11.0s  end=length  hit=65.0%  pcie=0.0%",
+        "[server] s6 done  pp=29630/0c 2.0s 14659t/s  tg=48 236.9t/s acc=63% dl=3.0  ttft=12.5s  end=length  hit=65.0%  pcie=0.0%"
+      ],
+      "reused_nonzero_lines": []
+    }
+  }
+}
