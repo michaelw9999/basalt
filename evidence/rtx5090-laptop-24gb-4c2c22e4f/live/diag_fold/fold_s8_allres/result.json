@@ -1,0 +1,40 @@
+{
+  "B1": {
+    "wall_s": 10.1478,
+    "texts": [
+      " woken wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena w",
+      " Beroeps eigen KILLER KILLER KILLER KILLER KILLER KILLER KILLER KILLER KILLER KILLER KILLER KILLER KILLER KILLER KILL",
+      " Krop Stek gratis Krop gratis Krop gratis Krop gratis Krop gratis Krop gratis Krop gratis Krop gratis Krop gratis Krop gratis Krop gratis Krop gratis Krop gratis Krop gratis Krop gratis K",
+      " wudg pernah Kri sekali wne mniej wne wne wne wne wne wne wne wne wne wne wne wne wne wne wne wne wne wne wne",
+      " Krop eigene wozu inwards Kilo Kilo Kilo Kilo Kilo Kilo Kilo Kilo Kilo Kilo Kilo Kilo Kilo Kilo Kilo Kilo Kilo Kilo Kilo Kilo",
+      " wka przez wka wka wka wka wka wka wka wka wka wka wka wka wka wka wka wka wka wka wka wka wka wka w"
+    ],
+    "done_lines": [
+      "[server] s1 done  pp=29630/0c 2.3s 13064t/s  tg=48 94.1t/s acc=89% dl=3.2  ttft=2.4s  end=length",
+      "[server] s1 done  pp=29630/29501c 0.0s  tg=48 72.3t/s acc=88% dl=3.7  ttft=2.9s  end=length",
+      "[server] s1 done  pp=29630/29501c 0.0s  tg=48 75.5t/s acc=98% dl=3.7  ttft=2.9s  end=length",
+      "[server] s1 done  pp=29630/29501c 0.0s  tg=48 70.7t/s acc=78% dl=3.0  ttft=2.9s  end=length",
+      "[server] s6 done  pp=29630/29501c 0.0s  tg=48 67.9t/s acc=88% dl=2.5  ttft=2.9s  end=length",
+      "[server] s3 done  pp=29630/29501c 0.0s  tg=48 60.9t/s acc=94% dl=2.4  ttft=2.9s  end=length"
+    ]
+  },
+  "B2": {
+    "wall_s": 10.022,
+    "texts": [
+      " woken wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena w",
+      " Beroeps eigen KILLER KILLER KILLER KILLER KILLER KILLER KILLER KILLER KILLER KILLER KILLER KILLER KILLER KILLER KILL",
+      " Krop Stek gratis Krop gratis Krop gratis Krop gratis Krop gratis Krop gratis Krop gratis Krop gratis Krop gratis Krop gratis Krop gratis Krop gratis Krop gratis Krop gratis Krop gratis K",
+      " wudg pernah Kri sekali wne mniej wne wne wne wne wne wne wne wne wne wne wne wne wne wne wne wne wne wne wne",
+      " Krop eigene wozu inwards Kilo Kilo Kilo Kilo Kilo Kilo Kilo Kilo Kilo Kilo Kilo Kilo Kilo Kilo Kilo Kilo Kilo Kilo Kilo Kilo",
+      " wka przez wka wka wka wka wka wka wka wka wka wka wka wka wka wka wka wka wka wka wka wka wka wka w"
+    ],
+    "done_lines": [
+      "[server] s1 done  pp=29630/0c 2.3s 13105t/s  tg=48 93.9t/s acc=79% dl=3.2  ttft=2.4s  end=length",
+      "[server] s1 done  pp=29630/29501c 0.0s  tg=48 74.4t/s acc=98% dl=3.7  ttft=2.9s  end=length",
+      "[server] s1 done  pp=29630/29501c 0.0s  tg=48 72.7t/s acc=87% dl=3.2  ttft=2.9s  end=length",
+      "[server] s1 done  pp=29630/29501c 0.0s  tg=48 67.5t/s acc=78% dl=3.0  ttft=2.9s  end=length",
+      "[server] s1 done  pp=29630/29501c 0.0s  tg=48 67.6t/s acc=88% dl=2.5  ttft=2.9s  end=length",
+      "[server] s1 done  pp=29630/29501c 0.0s  tg=48 65.4t/s acc=94% dl=2.4  ttft=2.9s  end=length"
+    ]
+  }
+}

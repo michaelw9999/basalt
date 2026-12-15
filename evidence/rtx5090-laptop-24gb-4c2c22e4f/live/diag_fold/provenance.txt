@@ -1,0 +1,16 @@
+Baseline A = fe04077d9f327b0eef73e5a0eb9266876a6c1eb2
+Candidate B = 4c2c22e4f92218661db3039f32e054c081922977
+Note: PR #2553 head is now 3fbe3b7b4 (clean merge of upstream/main c2fe821ba on top of 4c2c22e4f with no session-prefix code changes). These controls use the exact same compiled binaries, pack, and 6 divergent 29,630-token synthetic prompts as ../burst/ and ../nofold/.
+
+Pack SHA-256: 713ac2fbcf8e6a97d252fa55feba7a2c21fd347e4c315ddcbc547cddcd8f646c (Qwen4-35B-A3B-NVFP4.basalt)
+base/bin/basalt SHA-256:   f54cafdd93774134ed21a9ece99025082a7aa542f71a2e1463f3af460e9c21db
+prefix/bin/basalt SHA-256: 8de65b231f263c2d5f3c9855229e6cd958146f454e1b271216ec13815d807815
+Hardware: RTX 5090 Laptop GPU 24 GB, Linux x86-64, CUDA 13.3.73, driver 610.57.04.
+Environment: NVIDIA_TF32_OVERRIDE=0 GGML_CUDA_FORCE_CUBLAS_COMPUTE_32F=1.
+
+Controls (default --short-read 64 prompt folding ON in every control):
+1. fold_s5: Candidate B, --max-running 6 --spec 5 --kv int8 --max-context 32768 --expert-cache 5500 --adapt-swaps 0 --peer-adapt-swaps 0 --resident-experts --conversation-cache-disk-mib 0. Note: --spec 5 uses S=6 rows/slot, so 5 folding followers + leader still reached 36-41 rows (> kVerifyDmMaxRows = 32), triggering host-planned PCIe routing (pcie=12.3%, 21,356 experts). B1==B2: 0/6; vs split_fold_s5: 0/6, 1/6.
+2. split_fold_s5: Unmodified baseline A, one fresh server per prompt with --turn-token <digit> forcing the 29,501 boundary, --spec 5 --kv int8 --expert-cache 5500 (no session copy, solo R=6 <= 32, pcie=0.0%).
+3. fold_s8_repro_stagger: Candidate B, same as ../burst/ (--spec 8 --kv int8 --expert-cache 5500) plus --reproducible and 150 ms head-start on prompt 0 so prompt 0 always leads (reads its 128-token tail solo at R=8, pcie=0%), while prompts 1..5 join concurrently (41-46 rows > 32, pcie=19.5%/19.4%). Result: B1==B2 == split_fold_s5 on index [0] only (1/6); followers [1..5] still differ due to dynamic host-planned PCIe GPU-vs-CPU routing.
+4. fold_s8_allres: Candidate B, --max-running 6 --spec 8 --kv nvfp4 --max-context 32768 --expert-cache 10240 --adapt-swaps 0 --peer-adapt-swaps 0 --resident-experts --conversation-cache-disk-mib 0 (100% VRAM-resident: 16.9 GiB VRAM, 0% CPU experts, 0% PCIe; engine log confirms 48-row and 40-row simultaneous folded batch windows across all 6 slots). Result: B1==B2: 6/6.
+5. split_fold_s8_allres: Unmodified baseline A, one fresh server per prompt with --turn-token <digit> forcing the 29,501 boundary, --spec 8 --kv nvfp4 --expert-cache 10240 (no session copy). Result: fold_s8_allres B1 == split_fold_s8_allres: 6/6; fold_s8_allres B2 == split_fold_s8_allres: 6/6.

@@ -1,0 +1,18 @@
+{
+  "texts": [
+    " woken wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena w",
+    " wokena wcale wcale wcale wcale wcale wcale wcale wcale wcale wcale wcale wcale wcale wcale wcale wcale wcale wcale wcale wcale wcale wcale w",
+    " Krop Stek gratis wraath wraat wraat wraat wraat wraat wraat wraat wraat wraat wraat wraat wraat wraat w",
+    " Krop dukungan Krop Krop Krop Krop Krop Krop Krop Krop Krop Krop Krop Krop Krop Krop Krop Krop Krop Krop Krop Krop Krop Krop K",
+    " Krop welles doorp wester doorp doorp doorp doorp doorp doorp doorp doorp doorp doorp doorp doorp doorp doorp doorp doorp doorp doorp doorp doorp",
+    " wozu wozu Krok damit Krok Krok Krok Krok Krok Krok Krok Krok Krok Krok Krok Krok Krok Krok Krok Krok Krok Krok Krok K"
+  ],
+  "done_lines": [
+    "[server] s1 done  pp=29630/0c 2.7s 11094t/s  tg=48 116.4t/s acc=88% dl=3.2  ttft=2.9s  end=length  hit=65.6%  pcie=0.0%",
+    "[server] s1 done  pp=29630/0c 2.5s 11879t/s  tg=48 124.2t/s acc=94% dl=3.4  ttft=2.8s  end=length  hit=65.9%  pcie=0.0%",
+    "[server] s1 done  pp=29630/0c 2.5s 12045t/s  tg=48 110.8t/s acc=89% dl=2.8  ttft=2.7s  end=length  hit=64.3%  pcie=0.0%",
+    "[server] s1 done  pp=29630/0c 2.5s 12074t/s  tg=48 120.7t/s acc=95% dl=3.7  ttft=2.7s  end=length  hit=65.5%  pcie=0.0%",
+    "[server] s1 done  pp=29630/0c 2.4s 12163t/s  tg=48 112.1t/s acc=88% dl=2.7  ttft=2.7s  end=length  hit=64.7%  pcie=0.0%",
+    "[server] s1 done  pp=29630/0c 2.4s 12182t/s  tg=48 112.3t/s acc=91% dl=2.7  ttft=2.7s  end=length  hit=64.5%  pcie=0.0%"
+  ]
+}

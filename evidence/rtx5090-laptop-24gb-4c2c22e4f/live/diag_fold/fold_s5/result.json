@@ -1,0 +1,40 @@
+{
+  "B1": {
+    "wall_s": 14.2311,
+    "texts": [
+      " woken beze wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena",
+      " wokena Wokena Wokena Wokena Wokena Wokena Wokena Wokena Wokena Wokena Wokena Wokena Wokena Wokena Wokena Wokena",
+      " Krop welk wozu wozu wozu wozu wozu wozu wozu wozu wozu wozu wozu wozu wozu wozu woz",
+      " Krop Stei Krok Krok Krok Krok Krok Krok Krok Krok Krok Krok Krok Krok Krok Krok Krok Krok Krok Krok Krok Krok Krok Krok",
+      " Krop welles doorp wijk wijk wijk wijk wijk wijk wijk wijk wijk wijk wijk wijk wijk wijk wijk wijk wijk wijk wijk wijk wijk",
+      " wozu werden bezeihungen wozu werden bezeihungen wozu werden bezeihungen wozu werden bezeihungen wozu werden bezeihungen wozu werden bezeihungen wozu werden bezeih"
+    ],
+    "done_lines": [
+      "[server] s1 done  pp=29630/0c 2.7s 11033t/s  tg=48 48.3t/s acc=97% dl=3.0  ttft=3.0s  end=length  hit=72.6%  pcie=12.3%",
+      "[server] s4 done  pp=29630/29501c 0.0s  tg=48 36.9t/s acc=94% dl=3.4  ttft=3.9s  end=length  hit=64.6%  pcie=0.0%",
+      "[server] s5 done  pp=29630/29501c 0.0s  tg=48 37.3t/s acc=91% dl=3.4  ttft=3.9s  end=length  hit=64.6%  pcie=0.0%",
+      "[server] s2 done  pp=29630/29501c 0.0s  tg=48 34.4t/s acc=90% dl=3.0  ttft=3.9s  end=length  hit=64.7%  pcie=0.0%",
+      "[server] s3 done  pp=29630/29501c 0.0s  tg=48 33.5t/s acc=86% dl=2.7  ttft=3.9s  end=length  hit=64.6%  pcie=0.0%",
+      "[server] s6 done  pp=29630/29501c 0.0s  tg=48 34.7t/s acc=76% dl=2.7  ttft=3.9s  end=length  hit=64.6%  pcie=0.0%"
+    ]
+  },
+  "B2": {
+    "wall_s": 13.5913,
+    "texts": [
+      " woken wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena w",
+      " wobbles Owned Kri Stei Kri Stei Kri Stei Kri Stei Kri Stei Kri Stei Kri Stei Kri Stei Kri Stei Kri Stei Kri Stei",
+      " Krop Stek terus wraak wraak wraak wraak wraak wraak wraak wraak wraak wraak wraak wraak wraak wraak w",
+      " Kri Kri Kri Kri Kri Kri Kri Kri Kri Kri Kri Kri Kri Kri Kri Kri Kri Kri Kri Kri Kri Kri Kri Kri",
+      " wavers potong Kri Ste schakel inwonen overigens wraak wreed weerslag woestijntje westerling woestijn woestijnachtig woestijngebied woestijnlands",
+      " wester door wester door wester door wester door wester door wester door wester door wester door wester door wester door wester door wester door wester door wester door wester door wester door"
+    ],
+    "done_lines": [
+      "[server] s1 done  pp=29630/0c 2.4s 12222t/s  tg=48 51.0t/s acc=92% dl=3.2  ttft=2.7s  end=length  hit=72.6%  pcie=12.3%",
+      "[server] s6 done  pp=29630/29501c 0.0s  tg=48 40.4t/s acc=98% dl=3.7  ttft=3.6s  end=length  hit=65.2%  pcie=0.0%",
+      "[server] s4 done  pp=29630/29501c 0.0s  tg=48 39.3t/s acc=98% dl=3.7  ttft=3.6s  end=length  hit=65.2%  pcie=0.0%",
+      "[server] s3 done  pp=29630/29501c 0.0s  tg=48 35.2t/s acc=87% dl=2.7  ttft=3.6s  end=length  hit=65.0%  pcie=0.0%",
+      "[server] s2 done  pp=29630/29501c 0.0s  tg=48 33.2t/s acc=54% dl=2.3  ttft=3.6s  end=length  hit=64.9%  pcie=0.0%",
+      "[server] s5 done  pp=29630/29501c 0.0s  tg=48 29.8t/s acc=24% dl=1.2  ttft=3.6s  end=length  hit=65.1%  pcie=0.0%"
+    ]
+  }
+}

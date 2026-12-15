@@ -1,0 +1,40 @@
+{
+  "B1": {
+    "wall_s": 12.212,
+    "texts": [
+      " woken wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena w",
+      " wilek niekterz niekterz niekterz niekterz niekterz niekterz niekterz niekterz niekterz niekterz niekterz nie",
+      " Krop welk wozu wraak wozu wozu wozu wozu wozu wozu wozu wozu wozu wozu wozu wozu woz",
+      " Krop Stei Krok Krok Krok Krok Krok Krok Krok Krok Krok Krok Krok Krok Krok Krok Krok Krok Krok Krok Krok Krok Krok Krok",
+      " Krop welles datang terus wester doorp doorp doorp doorp doorp doorp doorp doorp doorp doorp doorp doorp doorp doorp doorp doorp doorp doorp doorp doorp",
+      " banded Ste instancia wra too wra wra wra wra wra wra wra wra wra wra wra wra wra wra wra wra wra wra wra wra"
+    ],
+    "done_lines": [
+      "[server] s1 done  pp=29630/0c 2.4s 12211t/s  tg=48 45.0t/s acc=92% dl=3.2  ttft=2.7s  end=length  hit=79.1%  pcie=19.5%",
+      "[server] s4 done  pp=29630/29501c 0.0s  tg=48 36.0t/s acc=95% dl=3.4  ttft=3.7s  end=length  hit=63.8%  pcie=0.0%",
+      "[server] s5 done  pp=29630/29501c 0.0s  tg=48 35.3t/s acc=76% dl=3.2  ttft=3.7s  end=length  hit=63.9%  pcie=0.0%",
+      "[server] s6 done  pp=29630/29501c 0.0s  tg=48 34.2t/s acc=90% dl=2.8  ttft=3.7s  end=length  hit=64.4%  pcie=0.0%",
+      "[server] s2 done  pp=29630/29501c 0.0s  tg=48 32.3t/s acc=84% dl=2.7  ttft=3.7s  end=length  hit=64.6%  pcie=0.0%",
+      "[server] s3 done  pp=29630/29501c 0.0s  tg=48 31.5t/s acc=78% dl=2.5  ttft=3.7s  end=length  hit=64.7%  pcie=0.0%"
+    ]
+  },
+  "B2": {
+    "wall_s": 12.3081,
+    "texts": [
+      " woken wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena wokena w",
+      " wud Steklova Krasava Krasava Krasava Krasava Krasava Krasava Krasava Krasava Krasava Krasava Krasava Krasava Krasava Krasava",
+      " Krop welk wra wra wra wra wra wra wra wra wra wra wra wra wra wra wra wra wra wra wra wra wra wra",
+      " Kri Stei Kri Stei Kri Stei Kri Stei Kri Stei Kri Stei Kri Stei Kri Stei Kri Stei Kri Stei Kri Stei Kri Stei",
+      " Krop welles doorbied welke wobb leider wobb wobb wobb wobb wobb wobb wobb wobb wobb wobb wobb wobb wobb wobb wobb wobb wobb wobb w",
+      " wozu wozu Krok wozu Krok wozu Krok wozu Krok wozu Krok wozu Krok wozu Krok wozu Krok wozu Krok"
+    ],
+    "done_lines": [
+      "[server] s1 done  pp=29630/0c 2.5s 11892t/s  tg=48 44.1t/s acc=92% dl=3.0  ttft=2.7s  end=length  hit=79.0%  pcie=19.4%",
+      "[server] s6 done  pp=29630/29501c 0.0s  tg=48 36.1t/s acc=92% dl=3.4  ttft=3.8s  end=length  hit=64.0%  pcie=0.0%",
+      "[server] s3 done  pp=29630/29501c 0.0s  tg=48 33.2t/s acc=93% dl=3.0  ttft=3.8s  end=length  hit=64.7%  pcie=0.0%",
+      "[server] s4 done  pp=29630/29501c 0.0s  tg=48 33.6t/s acc=84% dl=3.0  ttft=3.8s  end=length  hit=64.7%  pcie=0.0%",
+      "[server] s2 done  pp=29630/29501c 0.0s  tg=48 31.9t/s acc=82% dl=2.7  ttft=3.8s  end=length  hit=65.0%  pcie=0.0%",
+      "[server] s5 done  pp=29630/29501c 0.0s  tg=48 31.8t/s acc=85% dl=2.5  ttft=3.8s  end=length  hit=65.0%  pcie=0.0%"
+    ]
+  }
+}

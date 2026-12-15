@@ -1,0 +1,18 @@
+[server] legend   pp=prompt read  tg=generation  c=cached  acc=drafts accepted  dl=tokens per window  hit=expert cache  pcie=routed experts over PCIe
+[server] ready    http://127.0.0.1:<port>/v1  openai+anthropic  stats http://127.0.0.1:<port>/
+[server] qwen4-35b-a3b-nvfp4  ctx=32768 expert-cache=10240 adapt-swaps=0 peer-adapt-swaps=0 resident-experts disk-cache=0MiB kv=nvfp4 turn-token=16 max-running=6 spec=8 temp=1.0 top_p=0.95 top_k=20
+[server] engine log: <local path omitted>
+[server] warning: this CPU has no AVX-512: the expert kernels run on AVX-2 (multi-token for the i-quant gate/up rows)
+[server] planning weight allocation
+[server] auto     ram-experts=5.7GB pool-affinity=auto pool=23
+[server] ram      floor 5.3 GiB (0.0 file cache) of 52.4 GiB free, 0.0 GiB experts on SSD, RAM copy target 0.0 GiB
+[server] warning: the whole complement does not fit in RAM (FileExpertSource: the RAM has no room for any expert of the complement); the hottest 0.00 GiB are kept in RAM
+[server] placed   ram 0.5GiB 0.1s
+[server] placed   cuda0 19.1GiB 2.1s
+[server] loaded   19.6GiB 5.0s  cuda0=19.1GiB ram=0.5GiB
+[server] kv       0.1/1.7GiB cuda0 elastic slots=6 ceiling=196608
+[server] slots    slots 6 × up to 32768 ctx, others queue
+[server] weights  loaded, ctx=32768 images=off
+[server] s1 done  pp=29630/0c 2.3s 12948t/s  tg=48 192.5t/s acc=89% dl=3.2  ttft=2.4s  end=length
+[server] stopping (Ctrl+C again to force)
+[server] stopped
