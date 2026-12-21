@@ -1,0 +1,5 @@
+basalt-bench: starting /tmp/pr3484_work/wt_base/bin/basalt (log: /tmp/pr3484_work/abba_results/partial_spec0/A2/logs/engine.log)
+basalt-bench: loading 15.6 GiB
+basalt-bench: loading weights 15.6 / 15.6 GiB done (2 s)
+basalt-bench: engine ready in 2 s
+  run 1 conv    124.9 tok/s, 983 tokens
